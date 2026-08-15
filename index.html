@@ -73,7 +73,7 @@
   /* ===== hero ===== */
   .hero { position: relative; padding: 90px 0 70px; overflow: hidden; }
   .hero::before {
-    content:''; position: absolute; inset: -20%;
+    content:''; position: absolute; inset: 0; border-radius: inherit;
     background:
       radial-gradient(600px 400px at 20% 20%, rgba(31,197,94,.14), transparent 60%),
       radial-gradient(700px 500px at 85% 10%, rgba(251,131,24,.12), transparent 60%),
@@ -337,8 +337,8 @@
       <h1>Construa músculo.<br/><span class="accent grad-text">Mantenha a chama.</span></h1>
       <p class="lead">O IronStreak transforma seu treino em um jogo: streaks, XP, conquistas e PRs. Cada série conta, cada dia de treino alimenta a corrente — e quebrar ela nunca foi tão doloroso (no bom sentido).</p>
       <div class="hero-ctas">
-        <a href="#demo" class="btn btn-streak magnetic glow-ring">🔥 Experimentar a streak</a>
-        <a href="#planos" class="btn btn-ghost magnetic">Ver planos</a>
+        <a href="#planos" class="btn btn-primary magnetic glow-ring" style="background:var(--streak); box-shadow:0 4px 0 var(--streak-shadow);">🔥 Começar grátis</a>
+        <a href="#demo" class="btn btn-ghost magnetic">Experimentar a streak</a>
       </div>
       <div class="hero-proof">
         <div class="avatars"><span style="background:#E03B48">D</span><span style="background:#1F9EF0">G</span><span style="background:#8B5CF6">P</span></div>
