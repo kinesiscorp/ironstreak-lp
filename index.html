@@ -436,7 +436,7 @@
     <div class="rank-card reveal">
       <div class="rank-top">
         <span class="rank-title">Sua progressão</span>
-        <span class="rank-badge">🏆 Nível 12</span>
+        <span class="rank-badge">🔥 Temporada atual</span>
       </div>
       <div class="rank-hero">
         <div class="rank-medal">🏅</div>
@@ -446,7 +446,7 @@
         </div>
       </div>
       <div class="xp-bar-wrap">
-        <div class="xp-labels"><span>Faltam <b>310 XP</b> pro Diamante</span><span><b>6.420</b> / 6.730 XP</span></div>
+        <div class="xp-labels"><span>Faltam <b>310 XP</b> pro Platina</span><span><b>6.420</b> / 6.730 XP</span></div>
         <div class="xp-track"><div class="xp-fill" data-xp="95"></div></div>
       </div>
       <div class="rank-stats">
@@ -513,7 +513,7 @@
       <div class="how-step reveal">
         <div class="how-num">04</div>
         <h3>Subia de rank</h3>
-        <p>Consistência acumulada define seu rank. Bronze → Prata → Ouro → Diamante → Lendário.</p>
+        <p>Consistência acumulada define seu rank. Bronze → Prata → Ouro → Platina → Diamante → Lendário.</p>
       </div>
     </div>
   </div>
@@ -786,14 +786,14 @@
       H = canvas.height = canvas.offsetHeight;
     }
     function spawn() {
-      ps = Array.from({ length: Math.min(46, Math.floor(W / 30)) }, () => ({
+      ps = Array.from({ length: Math.min(34, Math.floor(W / 38)) }, () => ({
         x: Math.random() * W,
         y: Math.random() * H,
-        r: Math.random() * 2 + .6,
-        vx: (Math.random() - .5) * .35,
-        vy: (Math.random() - .5) * .35,
+        r: Math.random() * 1.4 + .4,
+        vx: (Math.random() - .5) * .3,
+        vy: (Math.random() - .5) * .3,
         c: colors[Math.floor(Math.random() * colors.length)],
-        a: Math.random() * .5 + .2,
+        a: Math.random() * .35 + .12,
       }));
     }
     function tick() {
