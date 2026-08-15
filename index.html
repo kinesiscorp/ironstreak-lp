@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IronStreak — Seu treino virou jogo</title>
+<meta name="description" content="IronStreak: app de treino de academia com gamificação. Streaks, XP, conquistas e PRs. Baixe e nunca mais quebre a corrente." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #12151F;
+    --surface: #1C2029;
+    --surface-raised: #272C38;
+    --border: #383E4C;
+    --fg: #F1F3F6;
+    --muted: #939AA8;
+    --primary: #1FC55E;
+    --primary-shadow: #158C43;
+    --streak: #FB8318;
+    --streak-shadow: #C75F03;
+    --xp: #FBC318;
+    --xp-shadow: #C79403;
+    --info: #1F9EF0;
+    --info-shadow: #0872C2;
+    --radius: 16px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Nunito', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    font-weight: 600;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  /* ===== botão chunky ===== */
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: inherit; font-weight: 800; font-size: 17px;
+    padding: 14px 28px; border-radius: 16px; border: 2px solid transparent;
+    cursor: pointer; transition: transform .08s ease, box-shadow .08s ease, filter .15s ease;
+    user-select: none; white-space: nowrap;
+  }
+  .btn-primary { background: var(--primary); color: #06210F; box-shadow: 0 4px 0 var(--primary-shadow); }
+  .btn-primary:active { transform: translateY(4px); box-shadow: 0 0 0 var(--primary-shadow); }
+  .btn-primary:hover { filter: brightness(1.07); }
+  .btn-streak { background: var(--streak); color: #2b1200; box-shadow: 0 4px 0 var(--streak-shadow); }
+  .btn-streak:active { transform: translateY(4px); box-shadow: 0 0 0 var(--streak-shadow); }
+  .btn-streak:hover { filter: brightness(1.07); }
+  .btn-xp { background: var(--xp); color: #2b2200; box-shadow: 0 4px 0 var(--xp-shadow); }
+  .btn-xp:active { transform: translateY(4px); box-shadow: 0 0 0 var(--xp-shadow); }
+  .btn-xp:hover { filter: brightness(1.07); }
+  .btn-ghost { background: var(--surface-raised); color: var(--fg); border-color: var(--border); box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  .btn-ghost:active { transform: translateY(4px); box-shadow: 0 0 0 rgba(0,0,0,.35); }
+  .btn-ghost:hover { background: #2f3543; }
+  .container { max-width: 1150px; margin: 0 auto; padding: 0 24px; }
+  /* ===== nav ===== */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(18,21,31,.85); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; }
+  .logo .flame { width: 30px; height: 30px; }
+  .nav-links { display: flex; gap: 26px; font-weight: 700; color: var(--muted); font-size: 15px; }
+  .nav-links a:hover { color: var(--fg); }
+  .nav-cta { display: flex; gap: 12px; }
+  .btn-sm { padding: 9px 18px; font-size: 14px; border-radius: 12px; }
+  /* ===== hero ===== */
+  .hero { position: relative; padding: 90px 0 70px; overflow: hidden; }
+  .hero::before {
+    content:''; position: absolute; inset: -20%;
+    background:
+      radial-gradient(600px 400px at 20% 20%, rgba(31,197,94,.14), transparent 60%),
+      radial-gradient(700px 500px at 85% 10%, rgba(251,131,24,.12), transparent 60%),
+      radial-gradient(500px 400px at 60% 90%, rgba(31,158,240,.10), transparent 60%);
+    pointer-events: none;
+  }
+  .hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--primary); background: rgba(31,197,94,.12); border: 1px solid rgba(31,197,94,.35);
+    padding: 7px 14px; border-radius: 999px; margin-bottom: 22px;
+  }
+  .hero h1 { font-size: clamp(38px, 5vw, 60px); line-height: 1.06; font-weight: 900; letter-spacing: -0.01em; }
+  .hero h1 .accent { color: var(--streak); position: relative; }
+  .hero h1 .accent::after {
+    content:''; position: absolute; left: 0; right: 0; bottom: 4px; height: 10px;
+    background: rgba(251,131,24,.3); border-radius: 4px; z-index: -1;
+  }
+  .hero p.lead { margin-top: 22px; font-size: 18px; color: var(--muted); line-height: 1.6; max-width: 480px; font-weight: 600; }
+  .hero-ctas { margin-top: 34px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .hero-proof { margin-top: 30px; display: flex; align-items: center; gap: 20px; color: var(--muted); font-size: 14px; }
+  .hero-proof .avatars { display: flex; }
+  .hero-proof .avatars span {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 13px; font-weight: 900; color: #fff; border: 3px solid var(--bg);
+    margin-left: -8px; background: var(--surface-raised);
+  }
+  .hero-proof .avatars span:first-child { margin-left: 0; }
+  .hero-proof .stars { color: var(--xp); letter-spacing: 2px; font-size: 15px; }
+  /* ===== streak demo (interativo) ===== */
+  .streak-demo {
+    position: relative; background: var(--surface); border: 2px solid var(--border);
+    border-radius: 24px; padding: 28px; box-shadow: 0 24px 60px rgba(0,0,0,.45);
+    transform: rotate(2deg); transition: transform .3s ease;
+  }
+  .streak-demo:hover { transform: rotate(0deg) scale(1.015); }
+  .demo-top { display: flex; align-items: center; justify-content: space-between; }
+  .demo-label { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+  .demo-badge { background: var(--surface-raised); color: var(--streak); font-weight: 800; font-size: 12px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); }
+  .flame-big { margin: 18px auto 6px; width: 96px; height: 96px; filter: drop-shadow(0 8px 24px rgba(251,131,24,.45)); }
+  .flame-big.anim { animation: flamePulse 2.2s ease-in-out infinite; }
+  @keyframes flamePulse {
+    0%,100% { transform: scale(1) rotate(-2deg); }
+    50% { transform: scale(1.09) rotate(2deg); }
+  }
+  .streak-number { text-align: center; font-size: 64px; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+  .streak-number .unit { font-size: 20px; color: var(--muted); font-weight: 800; margin-left: 4px; }
+  .streak-caption { text-align: center; color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .streak-days { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
+  .day {
+    width: 40px; height: 52px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--surface-raised); border: 2px solid var(--border);
+    font-size: 12px; font-weight: 800; color: var(--muted);
+  }
+  .day.on { background: rgba(251,131,24,.16); border-color: var(--streak); color: var(--streak); box-shadow: inset 0 0 0 1px rgba(251,131,24,.25); }
+  .day.on .flame-mini { width: 18px; height: 18px; }
+  .xp-bar { margin-top: 22px; background: var(--surface-raised); border-radius: 999px; height: 16px; border: 2px solid var(--border); overflow: hidden; position: relative; }
+  .xp-fill { height: 100%; width: 68%; background: linear-gradient(90deg, var(--primary), #3ee07a); border-radius: 999px; transition: width .6s ease; box-shadow: 0 0 14px rgba(31,197,94,.5); }
+  .xp-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 8px; font-weight: 800; }
+  .xp-labels b { color: var(--xp); }
+  .demo-actions { margin-top: 22px; display: flex; gap: 10px; }
+  .demo-actions .btn { flex: 1; justify-content: center; font-size: 15px; padding: 12px 10px; }
+  /* ===== seções ===== */
+  section { padding: 80px 0; }
+  .section-head { text-align: left; max-width: 620px; margin-bottom: 48px; }
+  .section-head h2 { font-size: 36px; font-weight: 900; line-height: 1.15; letter-spacing: -0.01em; }
+  .section-head h2 .accent { color: var(--primary); }
+  .section-head p { margin-top: 14px; color: var(--muted); font-size: 17px; line-height: 1.6; }
+  /* ===== features em grid assimétrico ===== */
+  .features { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+  .feat {
+    background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 26px; transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    position: relative; overflow: hidden;
+  }
+  .feat:hover { transform: translateY(-5px); border-color: var(--primary); background: var(--surface-raised); }
+  .feat:nth-child(1) { grid-column: span 7; }
+  .feat:nth-child(2) { grid-column: span 5; }
+  .feat:nth-child(3) { grid-column: span 5; }
+  .feat:nth-child(4) { grid-column: span 7; }
+  .feat-icon {
+    width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
+    margin-bottom: 18px; border: 2px solid var(--border); background: var(--surface-raised);
+  }
+  .feat-icon svg { width: 26px; height: 26px; }
+  .feat h3 { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
+  .feat p { color: var(--muted); font-size: 15px; line-height: 1.55; font-weight: 600; }
+  .feat.tag { position: absolute; top: 18px; right: 18px; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(31,197,94,.14); color: var(--primary); border: 1px solid rgba(31,197,94,.3); }
+  /* ===== como funciona (timeline) ===== */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: step; }
+  .step {
+    background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 24px; position: relative; transition: transform .2s ease, border-color .2s ease;
+  }
+  .step:hover { transform: translateY(-4px); border-color: var(--info); }
+  .step::before {
+    counter-increment: step; content: counter(step, decimal-leading-zero);
+    font-size: 13px; font-weight: 900; color: var(--info); letter-spacing: .1em;
+  }
+  .step h3 { font-size: 17px; font-weight: 800; margin: 12px 0 6px; }
+  .step p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+  /* ===== demo interativa (gamificação) ===== */
+  .demo-zone {
+    background: linear-gradient(180deg, var(--surface), var(--bg));
+    border: 2px solid var(--border); border-radius: 24px; padding: 48px 32px;
+    text-align: center; position: relative;
+  }
+  .demo-zone h3 { font-size: 28px; font-weight: 900; }
+  .demo-zone p { color: var(--muted); margin: 10px auto 28px; max-width: 420px; line-height: 1.6; }
+  .sim {
+    display: flex; justify-content: center; gap: 38px; align-items: center; flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+  .sim-item { text-align: center; }
+  .sim-item .label { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 8px; }
+  .sim-item .val { font-size: 40px; font-weight: 900; line-height: 1; }
+  .sim-item .val.xp { color: var(--xp); }
+  .sim-item .val.streak { color: var(--streak); }
+  /* ===== pricing ===== */
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+  .plan {
+    background: var(--surface); border: 2px solid var(--border); border-radius: 22px;
+    padding: 30px; display: flex; flex-direction: column; position: relative;
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .plan:hover { transform: translateY(-6px); }
+  .plan.featured { border-color: var(--xp); box-shadow: 0 0 0 1px var(--xp), 0 18px 50px rgba(251,195,24,.12); }
+  .plan .ribbon {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    background: var(--xp); color: #2b2200; font-size: 12px; font-weight: 900;
+    padding: 5px 14px; border-radius: 999px; letter-spacing: .06em; white-space: nowrap;
+  }
+  .plan .name { font-size: 17px; font-weight: 800; }
+  .plan .price { margin: 16px 0 4px; font-size: 42px; font-weight: 900; line-height: 1; }
+  .plan .price small { font-size: 14px; color: var(--muted); font-weight: 700; }
+  .plan .desc { color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .plan ul { list-style: none; margin: 22px 0; display: grid; gap: 12px; flex: 1; }
+  .plan ul li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: var(--fg); font-weight: 700; }
+  .plan ul li svg { flex-shrink: 0; margin-top: 2px; }
+  .plan .btn { justify-content: center; }
+  /* ===== FAQ ===== */
+  .faq { max-width: 720px; margin: 0 auto; display: grid; gap: 12px; }
+  .faq-item { background: var(--surface); border: 2px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .faq-q {
+    width: 100%; text-align: left; background: none; border: none; color: var(--fg);
+    font-family: inherit; font-size: 16px; font-weight: 800; padding: 18px 22px;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .faq-q .chev { transition: transform .25s ease; color: var(--muted); flex-shrink: 0; }
+  .faq-item.open .faq-q .chev { transform: rotate(180deg); color: var(--primary); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height .3s ease; }
+  .faq-a p { padding: 0 22px 18px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+  /* ===== CTA final ===== */
+  .final-cta {
+    text-align: center; padding: 70px 0; position: relative;
+  }
+  .final-cta h2 { font-size: clamp(32px, 4vw, 46px); font-weight: 900; line-height: 1.1; }
+  .final-cta p { color: var(--muted); font-size: 17px; margin: 16px auto 32px; max-width: 460px; line-height: 1.6; }
+  .final-flame { margin: 0 auto 20px; width: 72px; height: 72px; }
+  /* ===== footer ===== */
+  footer { border-top: 1px solid var(--border); padding: 30px 0 40px; color: var(--muted); font-size: 14px; }
+  .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  .footer-links { display: flex; gap: 22px; }
+  .footer-links a:hover { color: var(--fg); }
+  /* ===== reveal on scroll ===== */
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+  /* ===== partículas canvas ===== */
+  #particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  /* ===== cursor customizado ===== */
+  .cursor-dot, .cursor-ring { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; border-radius: 50%; transform: translate(-50%, -50%); }
+  .cursor-dot { width: 8px; height: 8px; background: var(--xp); }
+  .cursor-ring { width: 38px; height: 38px; border: 2px solid rgba(251,195,24,.5); transition: width .25s ease, height .25s ease, border-color .25s ease; }
+  .cursor-ring.hovering { width: 56px; height: 56px; border-color: rgba(31,197,94,.8); }
+  @media (pointer: coarse) { .cursor-dot, .cursor-ring { display: none; } }
+  /* ===== tilt 3D ===== */
+  .tilt { transform-style: preserve-3d; transition: transform .18s ease-out; will-change: transform; }
+  .tilt-inner { transform: translateZ(30px); }
+  /* ===== scroll progress ===== */
+  .scroll-progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--xp)); z-index: 100; width: 0; }
+  /* ===== magnetic ===== */
+  @media (pointer: fine) { .magnetic { transition: transform .25s ease; } }
+  /* ===== count up ===== */
+  .count-num { font-variant-numeric: tabular-nums; }
+  /* ===== text reveal ===== */
+  .grad-text { background: linear-gradient(100deg, var(--fg) 30%, var(--primary) 50%, var(--xp) 70%, var(--fg) 90%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: gradFlow 7s ease infinite; }
+  @keyframes gradFlow { 0%,100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
+  /* ===== hero parallax ===== */
+  .parallax { will-change: transform; }
+  /* ===== glow ===== */
+  .glow-ring { position: relative; }
+  .glow-ring::after { content:''; position: absolute; inset: -2px; border-radius: inherit; background: conic-gradient(from 0deg, var(--primary), var(--xp), var(--streak), var(--primary)); opacity: 0; transition: opacity .4s ease; z-index: -1; filter: blur(14px); }
+  .glow-ring:hover::after { opacity: .6; }
+  /* ===== partículas XP ===== */
+  .spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--xp); pointer-events: none; opacity: 0; }
+  @keyframes sparkFly { 0% { opacity: 0; transform: translate(0,0) scale(.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.1); } }
+  /* ===== responsivo ===== */
+  @media (max-width: 960px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 44px; }
+    .streak-demo { transform: none; }
+    .features { grid-template-columns: 1fr 1fr; }
+    .feat:nth-child(n) { grid-column: span 1; }
+    .feat:nth-child(1), .feat:nth-child(4) { grid-column: span 2; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .plans { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; }
+  }
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .hero { padding: 56px 0 44px; }
+    .features { grid-template-columns: 1fr; }
+    .feat:nth-child(n) { grid-column: span 1; }
+    .steps { grid-template-columns: 1fr; }
+    .section-head h2 { font-size: 28px; }
+    .plans { max-width: 100%; }
+    .footer-inner { flex-direction: column; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="container nav-inner">
+    <a href="#" class="logo">
+      <svg class="flame" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 2C16 2 8 10 8 17.5C8 24.4 11.6 30 16 30C20.4 30 24 24.4 24 17.5C24 10 16 2 16 2Z" fill="#FB8318"/>
+        <path d="M16 2C16 6.5 11 12 9 17C7.6 20.6 9 24.5 12.5 27C10.8 24.8 10 22 10.6 19.3C11.8 14.6 16 10.5 16 2Z" fill="#FFB25E" opacity="0.9"/>
+        <path d="M16 2C15 12 20 16 20 22C20 24.4 18.6 26 16.5 27.5C19 26.5 20.8 24.2 20.8 21.5C20.8 17 17.5 13 16 2Z" fill="#FFD9A8" opacity="0.85"/>
+      </svg>
+      IronStreak
+    </a>
+    <div class="nav-links">
+      <a href="#features">Recursos</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#demo">Experimente</a>
+      <a href="#planos">Planos</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-cta">
+      <a href="#planos" class="btn btn-ghost btn-sm">Entrar</a>
+      <a href="#planos" class="btn btn-primary btn-sm">Começar grátis</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <canvas id="particles"></canvas>
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">🔥 App de treino com gamificação</span>
+      <h1>Construa músculo.<br/><span class="accent grad-text">Mantenha a chama.</span></h1>
+      <p class="lead">O IronStreak transforma seu treino em um jogo: streaks, XP, conquistas e PRs. Cada série conta, cada dia de treino alimenta a corrente — e quebrar ela nunca foi tão doloroso (no bom sentido).</p>
+      <div class="hero-ctas">
+        <a href="#demo" class="btn btn-streak magnetic glow-ring">🔥 Experimentar a streak</a>
+        <a href="#planos" class="btn btn-ghost magnetic">Ver planos</a>
+      </div>
+      <div class="hero-proof">
+        <div class="avatars"><span style="background:#E03B48">D</span><span style="background:#1F9EF0">G</span><span style="background:#8B5CF6">P</span></div>
+        <div>
+          <div class="stars">★★★★★</div>
+          <span>+1.200 atletas mantendo a corrente</span>
+        </div>
+      </div>
+    </div>
+    <div class="streak-demo tilt" id="streakDemo">
+      <div class="demo-top tilt-inner">
+        <span class="demo-label">Sua streak</span>
+        <span class="demo-badge">🔥 Em jogo</span>
+      </div>
+      <svg class="flame-big anim" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M48 6C48 6 24 30 24 52.5C24 73.2 34.8 90 48 90C61.2 90 72 73.2 72 52.5C72 30 48 6 48 6Z" fill="#FB8318"/>
+        <path d="M48 6C48 19.5 33 36 27 51C22.8 61.8 27 73.5 37.5 81C32.4 74.4 30 66 31.8 57.9C35.4 43.8 48 31.5 48 6Z" fill="#FFB25E" opacity="0.9"/>
+        <path d="M48 6C45 36 60 48 60 66C60 73.2 55.8 78 49.5 82.5C57 78 62.4 72.6 62.4 64.5C62.4 51 52.5 39 48 6Z" fill="#FFD9A8" opacity="0.85"/>
+        <ellipse cx="48" cy="86" rx="30" ry="4" fill="#000" opacity="0.25"/>
+      </svg>
+      <div class="streak-number"><span id="streakNum">12</span><span class="unit">dias</span></div>
+      <p class="streak-caption">Treine hoje para não perder tudo 🔥</p>
+      <div class="streak-days" id="streakDays">
+        <div class="day"><svg class="flame-mini" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C12 1 6 8 6 13.5C6 18.3 8.7 22 12 22C15.3 22 18 18.3 18 13.5C18 8 12 1 12 1Z"/></svg></div>
+        <div class="day"><svg class="flame-mini" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C12 1 6 8 6 13.5C6 18.3 8.7 22 12 22C15.3 22 18 18.3 18 13.5C18 8 12 1 12 1Z"/></svg></div>
+        <div class="day"><svg class="flame-mini" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C12 1 6 8 6 13.5C6 18.3 8.7 22 12 22C15.3 22 18 18.3 18 13.5C18 8 12 1 12 1Z"/></svg></div>
+        <div class="day"><svg class="flame-mini" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C12 1 6 8 6 13.5C6 18.3 8.7 22 12 22C15.3 22 18 18.3 18 13.5C18 8 12 1 12 1Z"/></svg></div>
+        <div class="day"><svg class="flame-mini" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C12 1 6 8 6 13.5C6 18.3 8.7 22 12 22C15.3 22 18 18.3 18 13.5C18 8 12 1 12 1Z"/></svg></div>
+        <div class="day">+</div>
+        <div class="day" id="dayToday">HOJE</div>
+      </div>
+      <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:68%"></div></div>
+      <div class="xp-labels"><span>Nível <b>8</b></span><span><b id="xpLabel">2.694</b> XP</span></div>
+      <div class="demo-actions">
+        <button class="btn btn-primary" id="btnComplete">✔ Treinar hoje</button>
+        <button class="btn btn-ghost" id="btnReset">Reiniciar</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== FEATURES ===== -->
+<section id="features">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Gamificação de verdade, <span class="accent">não adesivo</span>.</h2>
+      <p>Cada detalhe foi desenhado pra te fazer voltar amanhã — e pra fazer a volta valer a pena.</p>
+    </div>
+    <div class="features">
+      <div class="feat reveal">
+        <span class="tag">Estrela da casa</span>
+        <div class="feat-icon" style="color:var(--streak)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 2 5 9.5 5 15.5C5 21 8 24 12 24C16 24 19 21 19 15.5C19 9.5 12 2 12 2Z"/></svg>
+        </div>
+        <h3>Streaks inteligentes</h3>
+        <p>Dias de descanso <b>não quebram</b> a corrente — só dias planejados perdidos contam como falta, com até 2 freezes pra salvar uma semana ruim. E remanejar o treino pra outro dia da semana não custa nada: a meta é semanal, não diária.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="feat-icon" style="color:var(--xp)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <h3>XP e níveis</h3>
+        <p>Volume de treino, PRs e consistência viram XP. Suba de nível, veja suas barras encherem e sinta o progresso em números — não só no espelho.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="feat-icon" style="color:var(--primary)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <h3>PRs celebrados ao vivo</h3>
+        <p>Bateu um recorde pessoal? A tela comemora na hora — som, vibração e selo. Aquele peso que era 20kg e virou 30 não passa despercebido.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="feat-icon" style="color:var(--info)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </div>
+        <h3>Edições rápidas no treino</h3>
+        <p>Esqueceu um exercício no meio da série? Troque, ajuste e continue sem sair da tela. Seu treino se adapta ao seu dia — e não o contrário.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== COMO FUNCIONA ===== -->
+<section id="como-funciona" style="background:var(--surface); border-block:2px solid var(--border);">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Como a corrente <span class="accent">não quebra</span></h2>
+      <p>Um sistema de meta semanal desenhado pra realidade — não pra punir.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <h3>Monte seu plano</h3>
+        <p>Costas + Bíceps, Peito + Tríceps, Pernas, Ombros. Cada dia da semana, um grupo muscular — ou o formato que fizer sentido pra você.</p>
+      </div>
+      <div class="step reveal">
+        <h3>Treine e registre</h3>
+        <p>Cada série concluída enche a barra de XP. Bata a meta da semana e a streak sobe sozinha, mesmo se você remanejar um dia.</p>
+      </div>
+      <div class="step reveal">
+        <h3>Use os freezes</h3>
+        <p>Ficou doente, viajou, a semana desandou? Você tem 2 congelamentos de streak pra salvar uma semana ruim inteira.</p>
+      </div>
+      <div class="step reveal">
+        <h3>Veja o histórico crescer</h3>
+        <p>Sessões passadas podem ser marcadas, editadas e corrigidas — a streak é recomputada do histórico completo, sem trapaça e sem bug.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DEMO INTERATIVA ===== -->
+<section id="demo">
+  <div class="container">
+    <div class="demo-zone reveal" id="demoZone">
+      <svg class="flame-big anim" style="margin:0 auto 16px; width:64px; height:64px;" viewBox="0 0 96 96" fill="none"><path d="M48 6C48 6 24 30 24 52.5C24 73.2 34.8 90 48 90C61.2 90 72 73.2 72 52.5C72 30 48 6 48 6Z" fill="#FB8318"/><path d="M48 6C48 19.5 33 36 27 51C22.8 61.8 27 73.5 37.5 81C32.4 74.4 30 66 31.8 57.9C35.4 43.8 48 31.5 48 6Z" fill="#FFB25E" opacity="0.9"/><path d="M48 6C45 36 60 48 60 66C60 73.2 55.8 78 49.5 82.5C57 78 62.4 72.6 62.4 64.5C62.4 51 52.5 39 48 6Z" fill="#FFD9A8" opacity="0.85"/></svg>
+      <h3>Clique e sinta a gamificação</h3>
+      <p>Complete um treino simulado, ganhe XP e veja a chama reagir. É exatamente assim que o app se sente — em versão mini.</p>
+      <div class="sim">
+        <div class="sim-item"><div class="label">Streak</div><div class="val streak count-num" id="simStreak" data-count="12">12</div></div>
+        <div class="sim-item"><div class="label">Nível</div><div class="val count-num" id="simLevel" data-count="8">8</div></div>
+        <div class="sim-item"><div class="label">XP</div><div class="val xp count-num" id="simXp" data-count="2694">2.694</div></div>
+      </div>
+      <button class="btn btn-primary" id="btnSim" style="font-size:18px; padding:16px 40px;">🏋️ Completar treino</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PLANOS ===== -->
+<section id="planos" style="background:var(--surface); border-block:2px solid var(--border);">
+  <div class="container">
+    <div class="section-head reveal" style="text-align:center; margin-inline:auto;">
+      <h2>Escolha sua <span class="accent" style="color:var(--xp)">corrente</span></h2>
+      <p>Comece grátis. Suba quando quiser. Cancele quando quiser — sem multa, sem armadilha.</p>
+    </div>
+    <div class="plans">
+      <div class="plan reveal">
+        <div class="name">Iniciante</div>
+        <div class="price">R$ 0<small>/mês</small></div>
+        <p class="desc">Pra quem está começando a criar o hábito.</p>
+        <ul>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Treinos ilimitados</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Streak, XP e conquistas</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>1 programa de treino</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Histórico completo</li>
+        </ul>
+        <a href="#" class="btn btn-ghost">Começar grátis</a>
+      </div>
+      <div class="plan featured reveal">
+        <span class="ribbon">⚡ MAIS POPULAR</span>
+        <div class="name">Pro</div>
+        <div class="price">R$ 14,90<small>/mês</small></div>
+        <p class="desc">Pra quem leva a corrente a sério.</p>
+        <ul>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBC318" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Tudo do Iniciante</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBC318" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Programas e planos ilimitados</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBC318" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Sincronização entre dispositivos</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBC318" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Estatísticas avançadas</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBC318" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Skin de chama dourada 🔥</li>
+        </ul>
+        <a href="#" class="btn btn-xp">Assinar Pro</a>
+      </div>
+      <div class="plan reveal">
+        <div class="name">Iron Club</div>
+        <div class="price">R$ 29,90<small>/mês</small></div>
+        <p class="desc">Para os que treinam como atletas de verdade.</p>
+        <ul>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Tudo do Pro</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Coach de progressão IA</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Planos de periodização</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Relatórios semanais no e-mail</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Apoio prioritário</li>
+        </ul>
+        <a href="#" class="btn btn-ghost">Entrar no Club</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section id="faq">
+  <div class="container">
+    <div class="section-head reveal" style="text-align:center; margin-inline:auto;">
+      <h2>Perguntas <span class="accent">frequentes</span></h2>
+    </div>
+    <div class="faq">
+      <div class="faq-item reveal">
+        <button class="faq-q">O que quebra minha streak? <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-a"><p>Só dias planejados perdidos contam como falta — e mesmo assim, numa base semanal: se você remanejar o treino pra outro dia da mesma semana, a streak nem percebe. Dias de descanso nunca quebram nada. Você ainda tem 2 freezes pra cobrir uma semana ruim inteira.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Funciona offline? <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-a"><p>Sim! O IronStreak é um PWA local-first: seus dados vivem no seu aparelho e funcionam 100% sem internet, inclusive na academia mais funda de porão. A sincronização é opcional e acontece quando você quiser.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Posso editar treinos passados? <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-a"><p>Pode — e a streak é recomputada do histórico completo a cada mudança. Esqueceu de marcar ontem? Marca hoje, o app atualiza tudo sozinho e sem distorcer as contas.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">E se eu parar por uma semana? <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-a"><p>Sua streak atual zera (se os freezes não cobrirem), mas o seu <b>recorde histórico</b> (longest streak) fica pra sempre no seu perfil — como uma medalha de guerra. Sempre dá pra reconquistar.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA FINAL ===== -->
+<section class="final-cta reveal">
+  <div class="container">
+    <svg class="final-flame anim" viewBox="0 0 96 96" fill="none"><path d="M48 6C48 6 24 30 24 52.5C24 73.2 34.8 90 48 90C61.2 90 72 73.2 72 52.5C72 30 48 6 48 6Z" fill="#FB8318"/><path d="M48 6C48 19.5 33 36 27 51C22.8 61.8 27 73.5 37.5 81C32.4 74.4 30 66 31.8 57.9C35.4 43.8 48 31.5 48 6Z" fill="#FFB25E" opacity="0.9"/><path d="M48 6C45 36 60 48 60 66C60 73.2 55.8 78 49.5 82.5C57 78 62.4 72.6 62.4 64.5C62.4 51 52.5 39 48 6Z" fill="#FFD9A8" opacity="0.85"/></svg>
+    <h2>Sua próxima streak começa hoje.</h2>
+    <p>Baixe o IronStreak, monte seu plano e deixe o app cuidar da motivação. Você cuida do ferro.</p>
+    <a href="#planos" class="btn btn-primary" style="font-size:19px; padding:16px 42px;">🔥 Começar agora</a>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container footer-inner">
+    <div class="logo" style="font-size:16px;">
+      <svg class="flame" style="width:22px;height:22px;" viewBox="0 0 32 32" fill="none"><path d="M16 2C16 2 8 10 8 17.5C8 24.4 11.6 30 16 30C20.4 30 24 24.4 24 17.5C24 10 16 2 16 2Z" fill="#FB8318"/></svg>
+      IronStreak
+    </div>
+    <div class="footer-links">
+      <a href="#features">Recursos</a>
+      <a href="#planos">Planos</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <span>© 2026 IronStreak. Feito com ferro e fogo.</span>
+  </div>
+</footer>
+
+<script>
+  // ===== Facilidades: reveal on scroll =====
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ===== Scroll progress bar =====
+  const progress = document.getElementById('scrollProgress');
+  function updateProgress() {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+
+  // ===== Cursor customizado (dot + ring) =====
+  const dot = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+  if (window.matchMedia('(pointer: fine)').matches) {
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    window.addEventListener('mousemove', (e) => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+    });
+    (function loop() {
+      rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(loop);
+    })();
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => ring.classList.add('hovering'));
+      el.addEventListener('mouseleave', () => ring.classList.remove('hovering'));
+    });
+  }
+
+  // ===== Partículas canvas (XP dourado flutuando) =====
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let W, H, parts = [];
+  const COLORS = ['#FBC318', '#1FC55E', '#FB8318', '#1F9EF0'];
+  function resize() {
+    W = canvas.width = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  function spawn() {
+    for (let i = 0; i < 26; i++) {
+      parts.push({
+        x: Math.random() * W, y: Math.random() * H,
+        r: 1.2 + Math.random() * 2.6,
+        vx: (Math.random() - 0.5) * 0.35, vy: -0.25 - Math.random() * 0.5,
+        c: COLORS[Math.floor(Math.random() * COLORS.length)],
+        a: 0.25 + Math.random() * 0.55,
+        tw: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+  spawn();
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.tw += 0.03;
+      if (p.y < -8) { p.y = H + 8; p.x = Math.random() * W; }
+      if (p.x < -8) p.x = W + 8; if (p.x > W + 8) p.x = -8;
+      ctx.globalAlpha = p.a * (0.6 + 0.4 * Math.sin(p.tw));
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.c;
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  // ===== Tilt 3D nos elementos .tilt =====
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.tilt').forEach(el => {
+      el.addEventListener('mousemove', (e) => {
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(900px) rotateY(${px * 9}deg) rotateX(${-py * 9}deg)`;
+      });
+      el.addEventListener('mouseleave', () => {
+        el.style.transform = '';
+      });
+    });
+  }
+
+  // ===== Botões magnéticos =====
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.magnetic').forEach(el => {
+      el.addEventListener('mousemove', (e) => {
+        const r = el.getBoundingClientRect();
+        const dx = (e.clientX - r.left - r.width / 2) * 0.22;
+        const dy = (e.clientY - r.top - r.height / 2) * 0.22;
+        el.style.transform = `translate(${dx}px, ${dy}px)`;
+      });
+      el.addEventListener('mouseleave', () => {
+        el.style.transform = '';
+      });
+    });
+  }
+
+  // ===== Count-up =====
+  const counters = document.querySelectorAll('.count-num');
+  const cio = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const target = parseInt(el.dataset.count || '0', 10);
+      const dur = 1400, t0 = performance.now();
+      (function step(t) {
+        const p = Math.min(1, (t - t0) / dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * ease).toLocaleString('pt-BR');
+        if (p < 1) requestAnimationFrame(step);
+      })(t0);
+      cio.unobserve(el);
+    });
+  }, { threshold: 0.6 });
+  counters.forEach(el => cio.observe(el));
+
+  // ===== streak demo =====
+  const streakNum = document.getElementById('streakNum');
+  const xpFill = document.getElementById('xpFill');
+  const dayToday = document.getElementById('dayToday');
+  let streak = 12, xp = 2694, level = 8;
+  const btnComplete = document.getElementById('btnComplete');
+  const btnReset = document.getElementById('btnReset');
+
+  function sparkle(container) {
+    for (let i = 0; i < 8; i++) {
+      const s = document.createElement('span');
+      s.className = 'spark';
+      const x = Math.random() * 100, y = Math.random() * 60;
+      s.style.left = x + '%'; s.style.top = y + '%';
+      s.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+      s.style.setProperty('--dy', (Math.random() * -90 - 30) + 'px');
+      s.style.animation = `sparkFly ${.8 + Math.random() * .5}s ease-out forwards`;
+      container.appendChild(s);
+      setTimeout(() => s.remove(), 1400);
+    }
+  }
+
+  btnComplete.addEventListener('click', () => {
+    streak += 1;
+    streakNum.textContent = streak;
+    const gain = 42 + Math.floor(Math.random() * 24);
+    xp += gain;
+    const nextLevel = Math.floor(xp / 360) + 1;
+    if (nextLevel > level) { level = nextLevel; sparkle(document.getElementById('streakDemo')); }
+    xpFill.style.width = Math.min(100, ((xp % 360) / 360) * 100) + '%';
+    document.getElementById('xpLabel').textContent = xp.toLocaleString('pt-BR');
+    dayToday.classList.add('on');
+    dayToday.innerHTML = '<svg class="flame-mini" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C12 1 6 8 6 13.5C6 18.3 8.7 22 12 22C15.3 22 18 18.3 18 13.5C18 8 12 1 12 1Z"/></svg>';
+    sparkle(document.getElementById('streakDemo'));
+  });
+
+  btnReset.addEventListener('click', () => {
+    streak = 12; xp = 2694; level = 8;
+    streakNum.textContent = streak;
+    dayToday.classList.remove('on');
+    dayToday.textContent = 'HOJE';
+    xpFill.style.width = '68%';
+    document.getElementById('xpLabel').textContent = '2.694';
+  });
+
+  // ===== demo interativa =====
+  const simStreak = document.getElementById('simStreak');
+  const simLevel = document.getElementById('simLevel');
+  const simXp = document.getElementById('simXp');
+  let sStreak = 12, sXp = 2694, sLevel = 8;
+  const btnSim = document.getElementById('btnSim');
+  btnSim.addEventListener('click', () => {
+    sStreak += 1;
+    sXp += 42 + Math.floor(Math.random() * 24);
+    const nl = Math.floor(sXp / 360) + 1;
+    if (nl > sLevel) {
+      sLevel = nl;
+      sparkle(document.getElementById('demoZone'));
+    } else {
+      sparkle(document.getElementById('demoZone'));
+    }
+    simStreak.textContent = sStreak;
+    simLevel.textContent = sLevel;
+    simXp.textContent = sXp.toLocaleString('pt-BR');
+    btnSim.textContent = '🔥 Streak: ' + sStreak + ' — treinar de novo';
+  });
+
+  // ===== FAQ =====
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.parentElement;
+      const open = item.classList.toggle('open');
+      const a = item.querySelector('.faq-a');
+      a.style.maxHeight = open ? a.scrollHeight + 'px' : '0px';
+    });
+  });
+</script>
+</body>
+</html>
