@@ -4,320 +4,395 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>IronStreak — Seu treino virou jogo</title>
-<meta name="description" content="IronStreak: app de treino de academia com gamificação. Streaks, XP, conquistas e PRs. Baixe e nunca mais quebre a corrente." />
+<meta name="description" content="O IronStreak transforma treino em jogo: XP, níveis, conquistas e streaks. Cada treino conta, cada meta desbloqueia a próxima." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #12151F;
-    --surface: #1C2029;
-    --surface-raised: #272C38;
-    --border: #383E4C;
-    --fg: #F1F3F6;
-    --muted: #939AA8;
+    --bg: #0d1117;
+    --bg-deep: #090c12;
+    --surface: #12161f;
+    --surface-raised: #1a2029;
+    --border: #232a36;
+    --fg: #f2f5f9;
+    --muted: #9aa4b2;
     --primary: #1FC55E;
-    --primary-shadow: #158C43;
+    --primary-soft: rgba(31,197,94,.14);
+    --primary-shadow: #0f8a3f;
     --streak: #FB8318;
-    --streak-shadow: #C75F03;
-    --xp: #FBC318;
-    --xp-shadow: #C79403;
-    --info: #1F9EF0;
-    --info-shadow: #0872C2;
+    --streak-soft: rgba(251,131,24,.15);
+    --streak-shadow: #c25e0e;
+    --gold: #FFC53D;
+    --gold-soft: rgba(255,197,61,.15);
+    --purple: #8B5CF6;
+    --purple-soft: rgba(139,92,246,.15);
     --radius: 16px;
+    --font: 'Nunito', system-ui, sans-serif;
   }
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    font-family: 'Nunito', system-ui, sans-serif;
+    font-family: var(--font);
     background: var(--bg);
     color: var(--fg);
-    font-weight: 600;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
   a { color: inherit; text-decoration: none; }
-  /* ===== botão chunky ===== */
-  .btn {
-    display: inline-flex; align-items: center; gap: 10px;
-    font-family: inherit; font-weight: 800; font-size: 17px;
-    padding: 14px 28px; border-radius: 16px; border: 2px solid transparent;
-    cursor: pointer; transition: transform .08s ease, box-shadow .08s ease, filter .15s ease;
-    user-select: none; white-space: nowrap;
-  }
-  .btn-primary { background: var(--primary); color: #06210F; box-shadow: 0 4px 0 var(--primary-shadow); }
-  .btn-primary:active { transform: translateY(4px); box-shadow: 0 0 0 var(--primary-shadow); }
-  .btn-primary:hover { filter: brightness(1.07); }
-  .btn-streak { background: var(--streak); color: #2b1200; box-shadow: 0 4px 0 var(--streak-shadow); }
-  .btn-streak:active { transform: translateY(4px); box-shadow: 0 0 0 var(--streak-shadow); }
-  .btn-streak:hover { filter: brightness(1.07); }
-  .btn-xp { background: var(--xp); color: #2b2200; box-shadow: 0 4px 0 var(--xp-shadow); }
-  .btn-xp:active { transform: translateY(4px); box-shadow: 0 0 0 var(--xp-shadow); }
-  .btn-xp:hover { filter: brightness(1.07); }
-  .btn-ghost { background: var(--surface-raised); color: var(--fg); border-color: var(--border); box-shadow: 0 4px 0 rgba(0,0,0,.35); }
-  .btn-ghost:active { transform: translateY(4px); box-shadow: 0 0 0 rgba(0,0,0,.35); }
-  .btn-ghost:hover { background: #2f3543; }
-  .container { max-width: 1150px; margin: 0 auto; padding: 0 24px; }
-  /* ===== nav ===== */
-  nav {
-    position: sticky; top: 0; z-index: 50;
-    background: rgba(18,21,31,.85); backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--border);
-  }
-  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-  .logo { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; }
-  .logo .flame { width: 30px; height: 30px; }
-  .nav-links { display: flex; gap: 26px; font-weight: 700; color: var(--muted); font-size: 15px; }
-  .nav-links a:hover { color: var(--fg); }
-  .nav-cta { display: flex; gap: 12px; }
-  .btn-sm { padding: 9px 18px; font-size: 14px; border-radius: 12px; }
-  /* ===== hero ===== */
-  .hero { position: relative; padding: 90px 0 70px; overflow: hidden; }
-  .hero::before {
-    content:''; position: absolute; inset: 0; border-radius: inherit;
-    background:
-      radial-gradient(600px 400px at 20% 20%, rgba(31,197,94,.14), transparent 60%),
-      radial-gradient(700px 500px at 85% 10%, rgba(251,131,24,.12), transparent 60%),
-      radial-gradient(500px 400px at 60% 90%, rgba(31,158,240,.10), transparent 60%);
-    pointer-events: none;
-  }
-  .hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
+  img, svg { display: block; }
+  button { font-family: inherit; }
+
+  .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== utilities ===== */
   .eyebrow {
     display: inline-flex; align-items: center; gap: 8px;
     font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
-    color: var(--primary); background: rgba(31,197,94,.12); border: 1px solid rgba(31,197,94,.35);
+    color: var(--primary); background: var(--primary-soft); border: 1px solid rgba(31,197,94,.35);
     padding: 7px 14px; border-radius: 999px; margin-bottom: 22px;
   }
-  .hero h1 { font-size: clamp(38px, 5vw, 60px); line-height: 1.06; font-weight: 900; letter-spacing: -0.01em; }
-  .hero h1 .accent { color: var(--streak); position: relative; }
-  .hero h1 .accent::after {
-    content:''; position: absolute; left: 0; right: 0; bottom: 4px; height: 10px;
-    background: rgba(251,131,24,.3); border-radius: 4px; z-index: -1;
+  .eyebrow.streak { color: var(--streak); background: var(--streak-soft); border-color: rgba(251,131,24,.35); }
+  .eyebrow.gold { color: var(--gold); background: var(--gold-soft); border-color: rgba(255,197,61,.35); }
+  .eyebrow.purple { color: var(--purple); background: var(--purple-soft); border-color: rgba(139,92,246,.35); }
+
+  h1, h2, h3 { line-height: 1.15; letter-spacing: -.02em; }
+  h1 { font-size: clamp(2.4rem, 5.2vw, 3.7rem); font-weight: 900; }
+  h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 900; }
+  h3 { font-size: 1.15rem; font-weight: 800; }
+
+  .lead { color: var(--muted); font-size: 1.12rem; max-width: 540px; }
+  .muted { color: var(--muted); }
+  .accent { color: var(--primary); }
+  .grad-text {
+    background: linear-gradient(100deg, var(--streak), var(--gold) 55%, var(--primary));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .hero p.lead { margin-top: 22px; font-size: 18px; color: var(--muted); line-height: 1.6; max-width: 480px; font-weight: 600; }
-  .hero-ctas { margin-top: 34px; display: flex; gap: 14px; flex-wrap: wrap; }
-  .hero-proof { margin-top: 30px; display: flex; align-items: center; gap: 20px; color: var(--muted); font-size: 14px; }
-  .hero-proof .avatars { display: flex; }
-  .hero-proof .avatars span {
-    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
-    font-size: 13px; font-weight: 900; color: #fff; border: 3px solid var(--bg);
-    margin-left: -8px; background: var(--surface-raised);
+
+  .section { padding: 96px 0; }
+  .section-head { max-width: 640px; margin-bottom: 48px; }
+  .section-head .lead { margin-top: 14px; }
+
+  /* ===== botões chunky ===== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    font-weight: 800; font-size: 1rem; padding: 16px 28px; border-radius: 14px;
+    border: 2px solid transparent; cursor: pointer; transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
   }
-  .hero-proof .avatars span:first-child { margin-left: 0; }
-  .hero-proof .stars { color: var(--xp); letter-spacing: 2px; font-size: 15px; }
-  /* ===== streak demo (interativo) ===== */
-  .streak-demo {
-    position: relative; background: var(--surface); border: 2px solid var(--border);
-    border-radius: 24px; padding: 28px; box-shadow: 0 24px 60px rgba(0,0,0,.45);
-    transform: rotate(2deg); transition: transform .3s ease;
+  .btn:active { transform: translateY(4px); }
+  .btn-primary { background: var(--primary); color: #06210F; box-shadow: 0 5px 0 var(--primary-shadow); }
+  .btn-primary:active { box-shadow: 0 1px 0 var(--primary-shadow); }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-streak { background: var(--streak); color: #2b1200; box-shadow: 0 5px 0 var(--streak-shadow); }
+  .btn-streak:active { box-shadow: 0 1px 0 var(--streak-shadow); }
+  .btn-streak:hover { filter: brightness(1.06); }
+  .btn-ghost { background: var(--surface-raised); color: var(--fg); border-color: var(--border); box-shadow: 0 5px 0 rgba(0,0,0,.4); }
+  .btn-ghost:active { box-shadow: 0 1px 0 rgba(0,0,0,.4); }
+  .btn-ghost:hover { background: #212936; }
+  .btn-lg { padding: 19px 34px; font-size: 1.08rem; border-radius: 16px; }
+
+  /* ===== nav ===== */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(13,17,23,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
   }
-  .streak-demo:hover { transform: rotate(0deg) scale(1.015); }
-  .demo-top { display: flex; align-items: center; justify-content: space-between; }
-  .demo-label { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
-  .demo-badge { background: var(--surface-raised); color: var(--streak); font-weight: 800; font-size: 12px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); }
-  .flame-big { margin: 18px auto 6px; width: 96px; height: 96px; filter: drop-shadow(0 8px 24px rgba(251,131,24,.45)); }
-  .flame-big.anim { animation: flamePulse 2.2s ease-in-out infinite; }
-  @keyframes flamePulse {
-    0%,100% { transform: scale(1) rotate(-2deg); }
-    50% { transform: scale(1.09) rotate(2deg); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.18rem; }
+  .logo svg { width: 26px; height: 26px; }
+  .nav-links { display: flex; gap: 28px; align-items: center; }
+  .nav-links a { color: var(--muted); font-weight: 700; font-size: .94rem; transition: color .2s; }
+  .nav-links a:hover { color: var(--fg); }
+  .nav-cta { display: flex; gap: 12px; }
+  .btn-sm { padding: 10px 18px; font-size: .9rem; border-radius: 12px; }
+  .nav-burger { display: none; }
+
+  /* ===== hero ===== */
+  .hero { position: relative; padding: 84px 0 90px; overflow: hidden; }
+  .hero::before {
+    content:''; position: absolute; inset: 0;
+    background:
+      radial-gradient(700px 420px at 15% 15%, rgba(31,197,94,.13), transparent 60%),
+      radial-gradient(800px 480px at 90% 5%, rgba(251,131,24,.12), transparent 60%),
+      radial-gradient(600px 420px at 60% 100%, rgba(139,92,246,.10), transparent 60%);
+    pointer-events: none;
   }
-  .streak-number { text-align: center; font-size: 64px; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
-  .streak-number .unit { font-size: 20px; color: var(--muted); font-weight: 800; margin-left: 4px; }
-  .streak-caption { text-align: center; color: var(--muted); font-size: 14px; margin-top: 4px; }
-  .streak-days { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
-  .day {
-    width: 40px; height: 52px; border-radius: 12px; display: grid; place-items: center;
-    background: var(--surface-raised); border: 2px solid var(--border);
-    font-size: 12px; font-weight: 800; color: var(--muted);
+  #particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .hero-grid { position: relative; display: grid; grid-template-columns: 1.08fr .92fr; gap: 60px; align-items: center; }
+  .hero-left { position: relative; z-index: 1; }
+  .hero-left h1 { margin-bottom: 20px; }
+  .hero-left .lead { margin-bottom: 32px; }
+  .hero-ctas { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 36px; }
+  .hero-proof { display: flex; align-items: center; gap: 14px; }
+  .avatars { display: flex; }
+  .avatars span {
+    width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--bg);
+    display: grid; place-items: center; font-weight: 900; font-size: .8rem;
+    margin-left: -10px; }
+  .avatars span:first-child { margin-left: 0; }
+  .stars { display: flex; gap: 2px; }
+  .hero-proof-text { font-size: .88rem; color: var(--muted); font-weight: 700; }
+
+  /* ===== card de jogo (hero right) ===== */
+  .rank-card {
+    position: relative; border: 1px solid var(--border); border-radius: 22px;
+    background: linear-gradient(160deg, var(--surface-raised), var(--surface));
+    box-shadow: 0 30px 80px -30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.04);
+    padding: 26px; overflow: hidden;
   }
-  .day.on { background: rgba(251,131,24,.16); border-color: var(--streak); color: var(--streak); box-shadow: inset 0 0 0 1px rgba(251,131,24,.25); }
-  .day.on .flame-mini { width: 18px; height: 18px; }
-  .xp-bar { margin-top: 22px; background: var(--surface-raised); border-radius: 999px; height: 16px; border: 2px solid var(--border); overflow: hidden; position: relative; }
-  .xp-fill { height: 100%; width: 68%; background: linear-gradient(90deg, var(--primary), #3ee07a); border-radius: 999px; transition: width .6s ease; box-shadow: 0 0 14px rgba(31,197,94,.5); }
-  .xp-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 8px; font-weight: 800; }
-  .xp-labels b { color: var(--xp); }
-  .demo-actions { margin-top: 22px; display: flex; gap: 10px; }
-  .demo-actions .btn { flex: 1; justify-content: center; font-size: 15px; padding: 12px 10px; }
-  /* ===== seções ===== */
-  section { padding: 80px 0; }
-  .section-head { text-align: left; max-width: 620px; margin-bottom: 48px; }
-  .section-head h2 { font-size: 36px; font-weight: 900; line-height: 1.15; letter-spacing: -0.01em; }
-  .section-head h2 .accent { color: var(--primary); }
-  .section-head p { margin-top: 14px; color: var(--muted); font-size: 17px; line-height: 1.6; }
-  /* ===== features em grid assimétrico ===== */
-  .features { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
-  .feat {
-    background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius);
-    padding: 26px; transition: transform .2s ease, border-color .2s ease, background .2s ease;
+  .rank-card::before {
+    content:''; position: absolute; inset: 0;
+    background: radial-gradient(300px 200px at 85% 0%, rgba(255,197,61,.10), transparent 60%);
+    pointer-events: none;
+  }
+  .rank-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .rank-title { font-weight: 800; font-size: .92rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .rank-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--gold-soft); border: 1px solid rgba(255,197,61,.4);
+    color: var(--gold); font-weight: 900; font-size: .78rem;
+    padding: 6px 12px; border-radius: 999px;
+  }
+  .rank-hero { display: flex; align-items: center; gap: 20px; margin-bottom: 22px; }
+  .rank-medal {
+    width: 84px; height: 84px; flex: none; border-radius: 22px;
+    background: linear-gradient(145deg, #2a2010, #171207);
+    border: 2px solid rgba(255,197,61,.5);
+    display: grid; place-items: center; font-size: 2.4rem;
+    box-shadow: 0 10px 26px -10px rgba(255,197,61,.45), inset 0 1px 0 rgba(255,255,255,.15);
+    animation: medalFloat 4s ease-in-out infinite;
+  }
+  @keyframes medalFloat { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+  .rank-lv { font-size: .82rem; color: var(--muted); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .rank-lv b { color: var(--gold); font-size: 1.4rem; letter-spacing: 0; }
+  .rank-name { font-size: 1.35rem; font-weight: 900; margin-top: 2px; }
+
+  .xp-bar-wrap { margin-top: 14px; }
+  .xp-labels { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
+  .xp-labels b { color: var(--fg); }
+  .xp-track { height: 12px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid var(--border); overflow: hidden; }
+  .xp-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--streak), var(--gold));
+    transition: width 1.6s cubic-bezier(.22,1,.36,1);
+    box-shadow: 0 0 16px rgba(251,131,24,.5);
+  }
+
+  .rank-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 26px; }
+  .stat-tile {
+    background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 10px; text-align: center; transition: transform .2s ease, border-color .2s ease;
+  }
+  .stat-tile:hover { transform: translateY(-3px); border-color: var(--gold); }
+  .stat-num { font-size: 1.4rem; font-weight: 900; color: var(--gold); }
+  .stat-label { font-size: .74rem; color: var(--muted); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin-top: 2px; }
+
+  /* ===== features ===== */
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .feature-card {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); padding: 26px;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
     position: relative; overflow: hidden;
   }
-  .feat:hover { transform: translateY(-5px); border-color: var(--primary); background: var(--surface-raised); }
-  .feat:nth-child(1) { grid-column: span 7; }
-  .feat:nth-child(2) { grid-column: span 5; }
-  .feat:nth-child(3) { grid-column: span 5; }
-  .feat:nth-child(4) { grid-column: span 7; }
-  .feat-icon {
-    width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
-    margin-bottom: 18px; border: 2px solid var(--border); background: var(--surface-raised);
+  .feature-card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: 0 24px 50px -24px rgba(31,197,94,.3); }
+  .feature-icon {
+    width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center;
+    font-size: 1.3rem; margin-bottom: 16px;
+    background: var(--primary-soft); border: 1px solid rgba(31,197,94,.3);
   }
-  .feat-icon svg { width: 26px; height: 26px; }
-  .feat h3 { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
-  .feat p { color: var(--muted); font-size: 15px; line-height: 1.55; font-weight: 600; }
-  .feat.tag { position: absolute; top: 18px; right: 18px; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(31,197,94,.14); color: var(--primary); border: 1px solid rgba(31,197,94,.3); }
-  /* ===== como funciona (timeline) ===== */
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: step; }
-  .step {
-    background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius);
-    padding: 24px; position: relative; transition: transform .2s ease, border-color .2s ease;
+  .feature-card:nth-child(2) .feature-icon { background: var(--streak-soft); border-color: rgba(251,131,24,.3); }
+  .feature-card:nth-child(3) .feature-icon { background: var(--purple-soft); border-color: rgba(139,92,246,.3); }
+  .feature-card h3 { margin-bottom: 8px; }
+  .feature-card p { color: var(--muted); font-size: .95rem; }
+
+  /* ===== como funciona ===== */
+  .how-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .how-step {
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg);
+    padding: 26px 22px; position: relative;
   }
-  .step:hover { transform: translateY(-4px); border-color: var(--info); }
-  .step::before {
-    counter-increment: step; content: counter(step, decimal-leading-zero);
-    font-size: 13px; font-weight: 900; color: var(--info); letter-spacing: .1em;
+  .how-num {
+    font-size: 2rem; font-weight: 900; color: transparent;
+    -webkit-text-stroke: 1.5px var(--primary); opacity: .8; margin-bottom: 10px;
   }
-  .step h3 { font-size: 17px; font-weight: 800; margin: 12px 0 6px; }
-  .step p { color: var(--muted); font-size: 14px; line-height: 1.5; }
-  /* ===== demo interativa (gamificação) ===== */
-  .demo-zone {
-    background: linear-gradient(180deg, var(--surface), var(--bg));
-    border: 2px solid var(--border); border-radius: 24px; padding: 48px 32px;
-    text-align: center; position: relative;
+  .how-step:nth-child(2) .how-num { -webkit-text-stroke-color: var(--streak); }
+  .how-step:nth-child(3) .how-num { -webkit-text-stroke-color: var(--gold); }
+  .how-step:nth-child(4) .how-num { -webkit-text-stroke-color: var(--purple); }
+  .how-step h3 { font-size: 1.02rem; margin-bottom: 6px; }
+  .how-step p { color: var(--muted); font-size: .88rem; }
+
+  /* ===== conquistas ===== */
+  .ach-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .ach-card {
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+    padding: 22px 18px; text-align: center; cursor: default;
+    transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+    position: relative;
   }
-  .demo-zone h3 { font-size: 28px; font-weight: 900; }
-  .demo-zone p { color: var(--muted); margin: 10px auto 28px; max-width: 420px; line-height: 1.6; }
-  .sim {
-    display: flex; justify-content: center; gap: 38px; align-items: center; flex-wrap: wrap;
-    margin-bottom: 30px;
+  .ach-card:hover { transform: translateY(-6px) rotate(-1deg); border-color: var(--gold); box-shadow: 0 24px 50px -24px rgba(255,197,61,.35); }
+  .ach-emoji {
+    font-size: 2.2rem; margin-bottom: 12px; display: block;
+    filter: grayscale(1); opacity: .55; transition: filter .3s ease, opacity .3s ease, transform .3s ease;
   }
-  .sim-item { text-align: center; }
-  .sim-item .label { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 8px; }
-  .sim-item .val { font-size: 40px; font-weight: 900; line-height: 1; }
-  .sim-item .val.xp { color: var(--xp); }
-  .sim-item .val.streak { color: var(--streak); }
-  /* ===== pricing ===== */
-  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
-  .plan {
-    background: var(--surface); border: 2px solid var(--border); border-radius: 22px;
+  .ach-card:hover .ach-emoji { filter: none; opacity: 1; transform: scale(1.18) rotate(-4deg); }
+  .ach-card h3 { font-size: .98rem; margin-bottom: 4px; }
+  .ach-card p { color: var(--muted); font-size: .8rem; }
+  .ach-lock {
+    position: absolute; top: 12px; right: 12px;
+    font-size: .7rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); background: rgba(255,255,255,.05); border: 1px solid var(--border);
+    padding: 4px 8px; border-radius: 999px;
+  }
+  .ach-lock.open { color: var(--gold); border-color: rgba(255,197,61,.5); background: var(--gold-soft); }
+
+  /* ===== demo streak ===== */
+  .demo-wrap {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center;
+    border: 1px solid var(--border); border-radius: 24px; background: var(--surface);
+    padding: 48px;
+  }
+  .demo-copy h2 { margin-bottom: 14px; }
+  .demo-copy p { color: var(--muted); margin-bottom: 22px; }
+  .demo-list { list-style: none; display: grid; gap: 12px; margin-bottom: 26px; }
+  .demo-list li { display: flex; gap: 12px; align-items: flex-start; color: var(--muted); font-size: .96rem; }
+  .demo-list li svg { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+  .streak-demo {
+    border: 1px solid var(--border); border-radius: 20px; background: var(--bg-deep);
+    padding: 26px;
+  }
+  .demo-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .demo-top .rank-title { font-size: .78rem; }
+  .fire-badge {
+    display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 900;
+    color: var(--streak); background: var(--streak-soft); border: 1px solid rgba(251,131,24,.4);
+    padding: 5px 11px; border-radius: 999px;
+  }
+  .streak-num { text-align: center; margin: 10px 0 6px; }
+  .streak-num .big {
+    font-size: 3.6rem; font-weight: 900; line-height: 1;
+    background: linear-gradient(120deg, var(--streak), var(--gold));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .streak-num .unit { font-size: 1.1rem; color: var(--muted); font-weight: 800; margin-left: 6px; }
+  .week-dots { display: flex; justify-content: center; gap: 8px; margin: 18px 0 22px; }
+  .day-dot {
+    width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+    font-size: .72rem; font-weight: 900;
+    background: rgba(255,255,255,.05); border: 1px solid var(--border); color: var(--muted);
+  }
+  .day-dot.done { background: var(--primary); border-color: var(--primary); color: #06210F; }
+  .day-dot.today { background: var(--streak); border-color: var(--streak); color: #2b1200; box-shadow: 0 0 14px rgba(251,131,24,.6); }
+  .demo-cta { text-align: center; }
+  .demo-cta .btn { width: 100%; }
+  .demo-note { text-align: center; font-size: .78rem; color: var(--muted); margin-top: 12px; }
+
+  /* ===== planos ===== */
+  .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+  .plan-card {
+    border: 1px solid var(--border); border-radius: 20px; background: var(--surface);
     padding: 30px; display: flex; flex-direction: column; position: relative;
-    transition: transform .2s ease, border-color .2s ease;
+    transition: transform .25s ease, border-color .25s ease;
   }
-  .plan:hover { transform: translateY(-6px); }
-  .plan.featured { border-color: var(--xp); box-shadow: 0 0 0 1px var(--xp), 0 18px 50px rgba(251,195,24,.12); }
-  .plan .ribbon {
-    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
-    background: var(--xp); color: #2b2200; font-size: 12px; font-weight: 900;
-    padding: 5px 14px; border-radius: 999px; letter-spacing: .06em; white-space: nowrap;
+  .plan-card:hover { transform: translateY(-5px); }
+  .plan-card.featured { border-color: var(--primary); box-shadow: 0 24px 60px -24px rgba(31,197,94,.35); }
+  .plan-tag {
+    position: absolute; top: -13px; left: 30px;
+    background: var(--primary); color: #06210F; font-size: .74rem; font-weight: 900;
+    letter-spacing: .08em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px;
   }
-  .plan .name { font-size: 17px; font-weight: 800; }
-  .plan .price { margin: 16px 0 4px; font-size: 42px; font-weight: 900; line-height: 1; }
-  .plan .price small { font-size: 14px; color: var(--muted); font-weight: 700; }
-  .plan .desc { color: var(--muted); font-size: 14px; line-height: 1.5; }
-  .plan ul { list-style: none; margin: 22px 0; display: grid; gap: 12px; flex: 1; }
-  .plan ul li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: var(--fg); font-weight: 700; }
-  .plan ul li svg { flex-shrink: 0; margin-top: 2px; }
-  .plan .btn { justify-content: center; }
-  /* ===== FAQ ===== */
-  .faq { max-width: 720px; margin: 0 auto; display: grid; gap: 12px; }
-  .faq-item { background: var(--surface); border: 2px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .plan-name { font-size: 1.15rem; font-weight: 900; margin-bottom: 4px; }
+  .plan-desc { color: var(--muted); font-size: .88rem; margin-bottom: 20px; }
+  .plan-price { font-size: 2.4rem; font-weight: 900; margin-bottom: 4px; }
+  .plan-price small { font-size: .95rem; color: var(--muted); font-weight: 800; }
+  .plan-per { font-size: .8rem; color: var(--muted); margin-bottom: 22px; }
+  .plan-feats { list-style: none; display: grid; gap: 11px; margin-bottom: 26px; flex: 1; }
+  .plan-feats li { display: flex; gap: 10px; font-size: .92rem; color: var(--muted); align-items: flex-start; }
+  .plan-feats li b { color: var(--fg); font-weight: 800; }
+  .plan-feats li svg { width: 18px; height: 18px; flex: none; margin-top: 3px; }
+  .plan-feats li.no { opacity: .45; text-decoration: line-through; }
+  .plan-card .btn { width: 100%; }
+
+  /* ===== faq ===== */
+  .faq-list { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+  .faq-item { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
   .faq-q {
     width: 100%; text-align: left; background: none; border: none; color: var(--fg);
-    font-family: inherit; font-size: 16px; font-weight: 800; padding: 18px 22px;
-    cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    font-size: 1rem; font-weight: 800; padding: 20px 22px; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
   }
-  .faq-q .chev { transition: transform .25s ease; color: var(--muted); flex-shrink: 0; }
-  .faq-item.open .faq-q .chev { transform: rotate(180deg); color: var(--primary); }
-  .faq-a { max-height: 0; overflow: hidden; transition: max-height .3s ease; }
-  .faq-a p { padding: 0 22px 18px; color: var(--muted); font-size: 15px; line-height: 1.6; }
-  /* ===== CTA final ===== */
+  .faq-q .chev { transition: transform .3s ease; color: var(--muted); font-size: .9rem; }
+  .faq-item.open .chev { transform: rotate(180deg); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height .35s ease; }
+  .faq-a-inner { padding: 0 22px 20px; color: var(--muted); font-size: .95rem; }
+
+  /* ===== final cta ===== */
   .final-cta {
-    text-align: center; padding: 70px 0; position: relative;
+    text-align: center; padding: 90px 0; position: relative; overflow: hidden;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    background: radial-gradient(600px 300px at 50% 0%, rgba(31,197,94,.10), transparent 65%);
   }
-  .final-cta h2 { font-size: clamp(32px, 4vw, 46px); font-weight: 900; line-height: 1.1; }
-  .final-cta p { color: var(--muted); font-size: 17px; margin: 16px auto 32px; max-width: 460px; line-height: 1.6; }
-  .final-flame { margin: 0 auto 20px; width: 72px; height: 72px; }
+  .final-cta h2 { margin-bottom: 14px; }
+  .final-cta .lead { margin: 0 auto 30px; }
+
   /* ===== footer ===== */
-  footer { border-top: 1px solid var(--border); padding: 30px 0 40px; color: var(--muted); font-size: 14px; }
-  .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
-  .footer-links { display: flex; gap: 22px; }
-  .footer-links a:hover { color: var(--fg); }
-  /* ===== reveal on scroll ===== */
+  footer { border-top: 1px solid var(--border); padding: 32px 0; }
+  .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .footer-inner .muted { font-size: .85rem; }
+
+  /* ===== reveal + micro ===== */
   .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
   .reveal.visible { opacity: 1; transform: none; }
-  /* ===== partículas canvas ===== */
-  #particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-  /* ===== cursor customizado ===== */
-  .cursor-dot, .cursor-ring { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; border-radius: 50%; transform: translate(-50%, -50%); }
-  .cursor-dot { width: 8px; height: 8px; background: var(--xp); }
-  .cursor-ring { width: 38px; height: 38px; border: 2px solid rgba(251,195,24,.5); transition: width .25s ease, height .25s ease, border-color .25s ease; }
-  .cursor-ring.hovering { width: 56px; height: 56px; border-color: rgba(31,197,94,.8); }
-  @media (pointer: coarse) { .cursor-dot, .cursor-ring { display: none; } }
-  /* ===== tilt 3D ===== */
-  .tilt { transform-style: preserve-3d; transition: transform .18s ease-out; will-change: transform; }
-  .tilt-inner { transform: translateZ(30px); }
-  /* ===== scroll progress ===== */
-  .scroll-progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--xp)); z-index: 100; width: 0; }
-  /* ===== magnetic ===== */
-  @media (pointer: fine) { .magnetic { transition: transform .25s ease; } }
-  /* ===== count up ===== */
-  .count-num { font-variant-numeric: tabular-nums; }
-  /* ===== text reveal ===== */
-  .grad-text { background: linear-gradient(100deg, var(--fg) 30%, var(--primary) 50%, var(--xp) 70%, var(--fg) 90%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: gradFlow 7s ease infinite; }
-  @keyframes gradFlow { 0%,100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
-  /* ===== hero parallax ===== */
-  .parallax { will-change: transform; }
-  /* ===== glow ===== */
+
+  .magnetic { transition: transform .2s ease; }
   .glow-ring { position: relative; }
-  .glow-ring::after { content:''; position: absolute; inset: -2px; border-radius: inherit; background: conic-gradient(from 0deg, var(--primary), var(--xp), var(--streak), var(--primary)); opacity: 0; transition: opacity .4s ease; z-index: -1; filter: blur(14px); }
-  .glow-ring:hover::after { opacity: .6; }
-  /* ===== partículas XP ===== */
-  .spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--xp); pointer-events: none; opacity: 0; }
-  @keyframes sparkFly { 0% { opacity: 0; transform: translate(0,0) scale(.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.1); } }
-  /* ===== responsivo ===== */
+  .glow-ring::after {
+    content:''; position: absolute; inset: -3px; border-radius: inherit; z-index: -1;
+    background: conic-gradient(from 0deg, var(--primary), var(--gold), var(--streak), var(--primary));
+    opacity: 0; transition: opacity .4s ease; filter: blur(16px);
+  }
+  .glow-ring:hover::after { opacity: .55; }
+
+  .scroll-progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--gold), var(--streak));
+    z-index: 100; transition: width .1s linear;
+  }
+
   @media (max-width: 960px) {
     .hero-grid { grid-template-columns: 1fr; gap: 44px; }
-    .streak-demo { transform: none; }
-    .features { grid-template-columns: 1fr 1fr; }
-    .feat:nth-child(n) { grid-column: span 1; }
-    .feat:nth-child(1), .feat:nth-child(4) { grid-column: span 2; }
-    .steps { grid-template-columns: 1fr 1fr; }
-    .plans { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; }
-  }
-  @media (max-width: 640px) {
+    .features-grid, .plans-grid, .ach-grid { grid-template-columns: repeat(2, 1fr); }
+    .how-grid { grid-template-columns: repeat(2, 1fr); }
+    .demo-wrap { grid-template-columns: 1fr; padding: 32px 24px; }
     .nav-links { display: none; }
-    .hero { padding: 56px 0 44px; }
-    .features { grid-template-columns: 1fr; }
-    .feat:nth-child(n) { grid-column: span 1; }
-    .steps { grid-template-columns: 1fr; }
-    .section-head h2 { font-size: 28px; }
-    .plans { max-width: 100%; }
-    .footer-inner { flex-direction: column; text-align: center; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    * { animation: none !important; transition: none !important; }
-    .reveal { opacity: 1; transform: none; }
+  @media (max-width: 560px) {
+    .features-grid, .plans-grid, .ach-grid, .how-grid { grid-template-columns: 1fr; }
+    .section { padding: 68px 0; }
+    .rank-stats { gap: 8px; }
   }
 </style>
 </head>
 <body>
 
 <div class="scroll-progress" id="scrollProgress"></div>
-<div class="cursor-dot" id="cursorDot"></div>
-<div class="cursor-ring" id="cursorRing"></div>
 
 <!-- ===== NAV ===== -->
-<nav>
+<nav class="nav">
   <div class="container nav-inner">
     <a href="#" class="logo">
-      <svg class="flame" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M16 2C16 2 8 10 8 17.5C8 24.4 11.6 30 16 30C20.4 30 24 24.4 24 17.5C24 10 16 2 16 2Z" fill="#FB8318"/>
-        <path d="M16 2C16 6.5 11 12 9 17C7.6 20.6 9 24.5 12.5 27C10.8 24.8 10 22 10.6 19.3C11.8 14.6 16 10.5 16 2Z" fill="#FFB25E" opacity="0.9"/>
-        <path d="M16 2C15 12 20 16 20 22C20 24.4 18.6 26 16.5 27.5C19 26.5 20.8 24.2 20.8 21.5C20.8 17 17.5 13 16 2Z" fill="#FFD9A8" opacity="0.85"/>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2c.5 3-1 5-1 5s4-1 4 4c0 2-1.5 3.5-1.5 3.5S17 13 17 16c0 3.5-2.5 6-5 6s-5-2.5-5-6c0-4 2.5-6.5 2.5-6.5S7 10.5 7 8c0-3 2-5 5-6z" fill="#FB8318"/>
+        <path d="M12 14c1.5 0 2.5 1.2 2.5 2.8 0 1.2-.8 2.2-2.5 2.2s-2.5-1-2.5-2.2C9.5 15.2 10.5 14 12 14z" fill="#FFC53D"/>
       </svg>
       IronStreak
     </a>
     <div class="nav-links">
       <a href="#features">Recursos</a>
       <a href="#como-funciona">Como funciona</a>
-      <a href="#demo">Experimente</a>
+      <a href="#conquistas">Conquistas</a>
       <a href="#planos">Planos</a>
       <a href="#faq">FAQ</a>
     </div>
@@ -332,446 +407,456 @@
 <header class="hero">
   <canvas id="particles"></canvas>
   <div class="container hero-grid">
-    <div>
+    <div class="hero-left">
       <span class="eyebrow">🔥 App de treino com gamificação</span>
-      <h1>Construa músculo.<br/><span class="accent grad-text">Mantenha a chama.</span></h1>
-      <p class="lead">O IronStreak transforma seu treino em um jogo: streaks, XP, conquistas e PRs. Cada série conta, cada dia de treino alimenta a corrente — e quebrar ela nunca foi tão doloroso (no bom sentido).</p>
+      <h1>Treine como num jogo.<br/><span class="accent grad-text">Evolua de verdade.</span></h1>
+      <p class="lead">Cada treino vira XP. Cada meta desbloqueia a próxima. O IronStreak transforma consistência em progresso visível — com níveis, conquistas e ranks que fazem seu treino valer a pena.</p>
       <div class="hero-ctas">
-        <a href="#planos" class="btn btn-primary magnetic glow-ring" style="background:var(--streak); box-shadow:0 4px 0 var(--streak-shadow);">🔥 Começar grátis</a>
-        <a href="#demo" class="btn btn-ghost magnetic">Experimentar a streak</a>
+        <a href="#conquistas" class="btn btn-primary btn-lg magnetic glow-ring">🔥 Começar minha jornada</a>
+        <a href="#demo" class="btn btn-ghost btn-lg magnetic">Ver a demonstração</a>
       </div>
       <div class="hero-proof">
-        <div class="avatars"><span style="background:#E03B48">D</span><span style="background:#1F9EF0">G</span><span style="background:#8B5CF6">P</span></div>
-        <div>
-          <div class="stars">★★★★★</div>
-          <span>+1.200 atletas mantendo a corrente</span>
+        <div class="avatars">
+          <span style="background:#E03B48">D</span>
+          <span style="background:#1F9EF0">G</span>
+          <span style="background:#8B5CF6">P</span>
         </div>
+        <div class="stars">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC53D"><path d="M12 2l3 6.5 7 .8-5 4.8 1.3 7L12 17.8 5.7 21 7 14 2 9.3l7-.8z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC53D"><path d="M12 2l3 6.5 7 .8-5 4.8 1.3 7L12 17.8 5.7 21 7 14 2 9.3l7-.8z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC53D"><path d="M12 2l3 6.5 7 .8-5 4.8 1.3 7L12 17.8 5.7 21 7 14 2 9.3l7-.8z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC53D"><path d="M12 2l3 6.5 7 .8-5 4.8 1.3 7L12 17.8 5.7 21 7 14 2 9.3l7-.8z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC53D"><path d="M12 2l3 6.5 7 .8-5 4.8 1.3 7L12 17.8 5.7 21 7 14 2 9.3l7-.8z"/></svg>
+        </div>
+        <span class="hero-proof-text">+1.200 atletas evoluindo com a gente</span>
       </div>
     </div>
-    <div class="streak-demo tilt" id="streakDemo">
-      <div class="demo-top tilt-inner">
-        <span class="demo-label">Sua streak</span>
-        <span class="demo-badge">🔥 Em jogo</span>
+
+    <!-- Card de jogo: sistema de progressão -->
+    <div class="rank-card reveal">
+      <div class="rank-top">
+        <span class="rank-title">Sua progressão</span>
+        <span class="rank-badge">🏆 Nível 12</span>
       </div>
-      <svg class="flame-big anim" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M48 6C48 6 24 30 24 52.5C24 73.2 34.8 90 48 90C61.2 90 72 73.2 72 52.5C72 30 48 6 48 6Z" fill="#FB8318"/>
-        <path d="M48 6C48 19.5 33 36 27 51C22.8 61.8 27 73.5 37.5 81C32.4 74.4 30 66 31.8 57.9C35.4 43.8 48 31.5 48 6Z" fill="#FFB25E" opacity="0.9"/>
-        <path d="M48 6C45 36 60 48 60 66C60 73.2 55.8 78 49.5 82.5C57 78 62.4 72.6 62.4 64.5C62.4 51 52.5 39 48 6Z" fill="#FFD9A8" opacity="0.85"/>
-        <ellipse cx="48" cy="86" rx="30" ry="4" fill="#000" opacity="0.25"/>
-      </svg>
-      <div class="streak-number"><span id="streakNum">12</span><span class="unit">dias</span></div>
-      <p class="streak-caption">Treine hoje para não perder tudo 🔥</p>
-      <div class="streak-days" id="streakDays">
-        <div class="day"><svg class="flame-mini" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C12 1 6 8 6 13.5C6 18.3 8.7 22 12 22C15.3 22 18 18.3 18 13.5C18 8 12 1 12 1Z"/></svg></div>
-        <div class="day"><svg class="flame-mini" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C12 1 6 8 6 13.5C6 18.3 8.7 22 12 22C15.3 22 18 18.3 18 13.5C18 8 12 1 12 1Z"/></svg></div>
-        <div class="day"><svg class="flame-mini" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C12 1 6 8 6 13.5C6 18.3 8.7 22 12 22C15.3 22 18 18.3 18 13.5C18 8 12 1 12 1Z"/></svg></div>
-        <div class="day"><svg class="flame-mini" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C12 1 6 8 6 13.5C6 18.3 8.7 22 12 22C15.3 22 18 18.3 18 13.5C18 8 12 1 12 1Z"/></svg></div>
-        <div class="day"><svg class="flame-mini" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C12 1 6 8 6 13.5C6 18.3 8.7 22 12 22C15.3 22 18 18.3 18 13.5C18 8 12 1 12 1Z"/></svg></div>
-        <div class="day">+</div>
-        <div class="day" id="dayToday">HOJE</div>
+      <div class="rank-hero">
+        <div class="rank-medal">🏅</div>
+        <div>
+          <div class="rank-lv">Rank atual · <b>OURO</b></div>
+          <div class="rank-name">Atleta consistente</div>
+        </div>
       </div>
-      <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:68%"></div></div>
-      <div class="xp-labels"><span>Nível <b>8</b></span><span><b id="xpLabel">2.694</b> XP</span></div>
-      <div class="demo-actions">
-        <button class="btn btn-primary" id="btnComplete">✔ Treinar hoje</button>
-        <button class="btn btn-ghost" id="btnReset">Reiniciar</button>
+      <div class="xp-bar-wrap">
+        <div class="xp-labels"><span>Faltam <b>310 XP</b> pro Diamante</span><span><b>6.420</b> / 6.730 XP</span></div>
+        <div class="xp-track"><div class="xp-fill" data-xp="95"></div></div>
+      </div>
+      <div class="rank-stats">
+        <div class="stat-tile"><div class="stat-num count-num" data-count="12">12</div><div class="stat-label">Nível</div></div>
+        <div class="stat-tile"><div class="stat-num count-num" data-count="38">38</div><div class="stat-label">Conquistas</div></div>
+        <div class="stat-tile"><div class="stat-num count-num" data-count="214">214</div><div class="stat-label">Treinos</div></div>
       </div>
     </div>
   </div>
 </header>
 
 <!-- ===== FEATURES ===== -->
-<section id="features">
+<section id="features" class="section">
   <div class="container">
     <div class="section-head reveal">
-      <h2>Gamificação de verdade, <span class="accent">não adesivo</span>.</h2>
-      <p>Cada detalhe foi desenhado pra te fazer voltar amanhã — e pra fazer a volta valer a pena.</p>
+      <span class="eyebrow">Recursos</span>
+      <h2>Gamificação com propósito, não enfeite</h2>
+      <p class="lead">Cada mecânica existe para um motivo: manter você voltando, celebrando vitórias e evoluindo semana após semana.</p>
     </div>
-    <div class="features">
-      <div class="feat reveal">
-        <span class="tag">Estrela da casa</span>
-        <div class="feat-icon" style="color:var(--streak)">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 2 5 9.5 5 15.5C5 21 8 24 12 24C16 24 19 21 19 15.5C19 9.5 12 2 12 2Z"/></svg>
-        </div>
-        <h3>Streaks inteligentes</h3>
-        <p>Dias de descanso <b>não quebram</b> a corrente — só dias planejados perdidos contam como falta, com até 2 freezes pra salvar uma semana ruim. E remanejar o treino pra outro dia da semana não custa nada: a meta é semanal, não diária.</p>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon">⚡</div>
+        <h3>XP em cada treino</h3>
+        <p>Cada série concluída gera XP. O esforço vira progresso mensurável — e a barra enche na sua frente.</p>
       </div>
-      <div class="feat reveal">
-        <div class="feat-icon" style="color:var(--xp)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        </div>
-        <h3>XP e níveis</h3>
-        <p>Volume de treino, PRs e consistência viram XP. Suba de nível, veja suas barras encherem e sinta o progresso em números — não só no espelho.</p>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🎯</div>
+        <h3>Metas semanais reais</h3>
+        <p>Defina sua frequência ideal da semana. O app acompanha e recompensa quando você cumpre — sem culpa nos dias de descanso.</p>
       </div>
-      <div class="feat reveal">
-        <div class="feat-icon" style="color:var(--primary)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        </div>
-        <h3>PRs celebrados ao vivo</h3>
-        <p>Bateu um recorde pessoal? A tela comemora na hora — som, vibração e selo. Aquele peso que era 20kg e virou 30 não passa despercebido.</p>
-      </div>
-      <div class="feat reveal">
-        <div class="feat-icon" style="color:var(--info)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        </div>
-        <h3>Edições rápidas no treino</h3>
-        <p>Esqueceu um exercício no meio da série? Troque, ajuste e continue sem sair da tela. Seu treino se adapta ao seu dia — e não o contrário.</p>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🏅</div>
+        <h3>Ranks que evoluem</h3>
+        <p>De Bronze a Lendário: seu rank reflete consistência acumulada. Subir de rank é um marco, não um número solto.</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ===== COMO FUNCIONA ===== -->
-<section id="como-funciona" style="background:var(--surface); border-block:2px solid var(--border);">
+<section id="como-funciona" class="section" style="background:var(--surface); border-block:1px solid var(--border);">
   <div class="container">
     <div class="section-head reveal">
-      <h2>Como a corrente <span class="accent">não quebra</span></h2>
-      <p>Um sistema de meta semanal desenhado pra realidade — não pra punir.</p>
+      <span class="eyebrow streak">Como funciona</span>
+      <h2>Do primeiro treino ao rank Lendário</h2>
+      <p class="lead">A jornada é clara: treinar, ganhar XP, desbloquear conquistas, subir de rank.</p>
     </div>
-    <div class="steps">
-      <div class="step reveal">
-        <h3>Monte seu plano</h3>
-        <p>Costas + Bíceps, Peito + Tríceps, Pernas, Ombros. Cada dia da semana, um grupo muscular — ou o formato que fizer sentido pra você.</p>
+    <div class="how-grid">
+      <div class="how-step reveal">
+        <div class="how-num">01</div>
+        <h3>Treine</h3>
+        <p>Registre seus treinos e séries. Cada um conta pontos de experiência.</p>
       </div>
-      <div class="step reveal">
-        <h3>Treine e registre</h3>
-        <p>Cada série concluída enche a barra de XP. Bata a meta da semana e a streak sobe sozinha, mesmo se você remanejar um dia.</p>
+      <div class="how-step reveal">
+        <div class="how-num">02</div>
+        <h3>Ganhe XP</h3>
+        <p>O XP acumula em barras de nível. Subir de nível desbloqueia novo conteúdo.</p>
       </div>
-      <div class="step reveal">
-        <h3>Use os freezes</h3>
-        <p>Ficou doente, viajou, a semana desandou? Você tem 2 congelamentos de streak pra salvar uma semana ruim inteira.</p>
+      <div class="how-step reveal">
+        <div class="how-num">03</div>
+        <h3>Destrave conquistas</h3>
+        <p>Metas de hábito viram medalhas: primeiro treino, semana cheia, PR batido.</p>
       </div>
-      <div class="step reveal">
-        <h3>Veja o histórico crescer</h3>
-        <p>Sessões passadas podem ser marcadas, editadas e corrigidas — a streak é recomputada do histórico completo, sem trapaça e sem bug.</p>
+      <div class="how-step reveal">
+        <div class="how-num">04</div>
+        <h3>Subia de rank</h3>
+        <p>Consistência acumulada define seu rank. Bronze → Prata → Ouro → Diamante → Lendário.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ===== DEMO INTERATIVA ===== -->
-<section id="demo">
+<!-- ===== CONQUISTAS ===== -->
+<section id="conquistas" class="section">
   <div class="container">
-    <div class="demo-zone reveal" id="demoZone">
-      <svg class="flame-big anim" style="margin:0 auto 16px; width:64px; height:64px;" viewBox="0 0 96 96" fill="none"><path d="M48 6C48 6 24 30 24 52.5C24 73.2 34.8 90 48 90C61.2 90 72 73.2 72 52.5C72 30 48 6 48 6Z" fill="#FB8318"/><path d="M48 6C48 19.5 33 36 27 51C22.8 61.8 27 73.5 37.5 81C32.4 74.4 30 66 31.8 57.9C35.4 43.8 48 31.5 48 6Z" fill="#FFB25E" opacity="0.9"/><path d="M48 6C45 36 60 48 60 66C60 73.2 55.8 78 49.5 82.5C57 78 62.4 72.6 62.4 64.5C62.4 51 52.5 39 48 6Z" fill="#FFD9A8" opacity="0.85"/></svg>
-      <h3>Clique e sinta a gamificação</h3>
-      <p>Complete um treino simulado, ganhe XP e veja a chama reagir. É exatamente assim que o app se sente — em versão mini.</p>
-      <div class="sim">
-        <div class="sim-item"><div class="label">Streak</div><div class="val streak count-num" id="simStreak" data-count="12">12</div></div>
-        <div class="sim-item"><div class="label">Nível</div><div class="val count-num" id="simLevel" data-count="8">8</div></div>
-        <div class="sim-item"><div class="label">XP</div><div class="val xp count-num" id="simXp" data-count="2694">2.694</div></div>
+    <div class="section-head reveal">
+      <span class="eyebrow gold">Conquistas</span>
+      <h2>Medalhas que recompensam hábito</h2>
+      <p class="lead">Nada de conquista vazia: cada medalha celebra um comportamento que faz você progredir.</p>
+    </div>
+    <div class="ach-grid">
+      <div class="ach-card reveal">
+        <span class="ach-lock open">✔ Destravada</span>
+        <span class="ach-emoji">🔥</span>
+        <h3>Primeira chama</h3>
+        <p>Complete seu primeiro treino e acenda a streak.</p>
       </div>
-      <button class="btn btn-primary" id="btnSim" style="font-size:18px; padding:16px 40px;">🏋️ Completar treino</button>
+      <div class="ach-card reveal">
+        <span class="ach-lock open">✔ Destravada</span>
+        <span class="ach-emoji">📅</span>
+        <h3>Semana completa</h3>
+        <p>Cumpra sua meta semanal de treinos 3x.</p>
+      </div>
+      <div class="ach-card reveal">
+        <span class="ach-lock">🔒 Bloqueada</span>
+        <span class="ach-emoji">💪</span>
+        <h3>Recorde pessoal</h3>
+        <p>Bata um PR em qualquer exercício.</p>
+      </div>
+      <div class="ach-card reveal">
+        <span class="ach-lock">🔒 Bloqueada</span>
+        <span class="ach-emoji">⚡</span>
+        <h3>Raio de 30 dias</h3>
+        <p>30 dias de treino consistente sem quebrar a corrente.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DEMO ===== -->
+<section id="demo" class="section" style="background:var(--surface); border-block:1px solid var(--border);">
+  <div class="container">
+    <div class="demo-wrap reveal">
+      <div class="demo-copy">
+        <span class="eyebrow streak">Demo interativa</span>
+        <h2>A progressão que te mantém voltando</h2>
+        <p>A streak é só uma parte: o que sustenta o hábito é ver seu esforço virar nível, medalha e rank — em tempo real.</p>
+        <ul class="demo-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <span><b>Barra de XP animada</b> — enche a cada treino, com efeito sonoro e visual de game.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#FB8318" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <span><b>Streak com calendário</b> — seu histórico de consistência, não um número solto.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#FFC53D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <span><b>Conquistas destravando</b> — cada meta cumprida vira medalha no seu mural.</span>
+          </li>
+        </ul>
+        <a href="#planos" class="btn btn-primary magnetic">Começar grátis agora</a>
+      </div>
+      <div class="streak-demo tilt">
+        <div class="demo-top">
+          <span class="rank-title">Sua streak</span>
+          <span class="fire-badge">🔥 Em jogo</span>
+        </div>
+        <div class="streak-num">
+          <span class="big count-num" data-count="12">12</span><span class="unit">dias seguidos</span>
+        </div>
+        <div class="week-dots">
+          <span class="day-dot done">S</span>
+          <span class="day-dot done">T</span>
+          <span class="day-dot done">Q</span>
+          <span class="day-dot done">Q</span>
+          <span class="day-dot done">S</span>
+          <span class="day-dot">S</span>
+          <span class="day-dot today">HOJE</span>
+        </div>
+        <div class="demo-cta">
+          <button class="btn btn-primary" onclick="treinarHoje()">✓ Treinar hoje</button>
+        </div>
+        <p class="demo-note">Treine hoje para não perder a corrente 🔥</p>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- ===== PLANOS ===== -->
-<section id="planos" style="background:var(--surface); border-block:2px solid var(--border);">
+<section id="planos" class="section">
   <div class="container">
-    <div class="section-head reveal" style="text-align:center; margin-inline:auto;">
-      <h2>Escolha sua <span class="accent" style="color:var(--xp)">corrente</span></h2>
-      <p>Comece grátis. Suba quando quiser. Cancele quando quiser — sem multa, sem armadilha.</p>
+    <div class="section-head reveal">
+      <span class="eyebrow">Planos</span>
+      <h2>Comece de graça. Evolua quando quiser.</h2>
+      <p class="lead">Sem pegadinha: o plano grátis já tem gamificação completa. O Pro desbloqueia análise avançada.</p>
     </div>
-    <div class="plans">
-      <div class="plan reveal">
-        <div class="name">Iniciante</div>
-        <div class="price">R$ 0<small>/mês</small></div>
-        <p class="desc">Pra quem está começando a criar o hábito.</p>
-        <ul>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Treinos ilimitados</li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Streak, XP e conquistas</li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>1 programa de treino</li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Histórico completo</li>
+    <div class="plans-grid">
+      <div class="plan-card reveal">
+        <div class="plan-name">Grátis</div>
+        <div class="plan-desc">Para começar a jornada</div>
+        <div class="plan-price">R$ 0 <small>/mês</small></div>
+        <div class="plan-per">para sempre</div>
+        <ul class="plan-feats">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span><b>Treinos ilimitados</b></span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span><b>XP, níveis e rank</b></span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span><b>10 conquistas</b></span></li>
+          <li class="no"><svg viewBox="0 0 24 24" fill="none" stroke="#9aa4b2" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg> <span>Relatórios avançados</span></li>
+          <li class="no"><svg viewBox="0 0 24 24" fill="none" stroke="#9aa4b2" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg> <span>Planos personalizados</span></li>
         </ul>
-        <a href="#" class="btn btn-ghost">Começar grátis</a>
+        <a href="#planos" class="btn btn-ghost magnetic">Começar grátis</a>
       </div>
-      <div class="plan featured reveal">
-        <span class="ribbon">⚡ MAIS POPULAR</span>
-        <div class="name">Pro</div>
-        <div class="price">R$ 14,90<small>/mês</small></div>
-        <p class="desc">Pra quem leva a corrente a sério.</p>
-        <ul>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBC318" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Tudo do Iniciante</li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBC318" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Programas e planos ilimitados</li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBC318" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Sincronização entre dispositivos</li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBC318" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Estatísticas avançadas</li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBC318" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Skin de chama dourada 🔥</li>
+      <div class="plan-card featured reveal">
+        <span class="plan-tag">Mais popular</span>
+        <div class="plan-name">Pro</div>
+        <div class="plan-desc">Para levar a sério</div>
+        <div class="plan-price">R$ 19,90 <small>/mês</small></div>
+        <div class="plan-per">cancele quando quiser</div>
+        <ul class="plan-feats">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span><b>Tudo do Grátis</b></span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span><b>Conquistas ilimitadas</b></span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span><b>Relatórios avançados</b></span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span><b>Planos personalizados</b></span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span><b>Selos de rank especiais</b></span></li>
         </ul>
-        <a href="#" class="btn btn-xp">Assinar Pro</a>
+        <a href="#planos" class="btn btn-primary magnetic glow-ring">Assinar Pro</a>
       </div>
-      <div class="plan reveal">
-        <div class="name">Iron Club</div>
-        <div class="price">R$ 29,90<small>/mês</small></div>
-        <p class="desc">Para os que treinam como atletas de verdade.</p>
-        <ul>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Tudo do Pro</li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Coach de progressão IA</li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Planos de periodização</li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Relatórios semanais no e-mail</li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Apoio prioritário</li>
+      <div class="plan-card reveal">
+        <div class="plan-name">Elite</div>
+        <div class="plan-desc">Time e personal</div>
+        <div class="plan-price">R$ 39,90 <small>/mês</small></div>
+        <div class="plan-per">por atleta</div>
+        <ul class="plan-feats">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span><b>Tudo do Pro</b></span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span><b>Até 10 atletas</b></span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#1FC55E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span><b>Conexão com personal</b></span></li>
+          <li class="no"><svg viewBox="0 0 24 24" fill="none" stroke="#9aa4b2" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg> <span>Suporte prioritário</span></li>
         </ul>
-        <a href="#" class="btn btn-ghost">Entrar no Club</a>
+        <a href="#planos" class="btn btn-ghost magnetic">Falar com a gente</a>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ===== FAQ ===== -->
-<section id="faq">
+<section id="faq" class="section" style="background:var(--surface); border-block:1px solid var(--border);">
   <div class="container">
-    <div class="section-head reveal" style="text-align:center; margin-inline:auto;">
-      <h2>Perguntas <span class="accent">frequentes</span></h2>
+    <div class="section-head reveal" style="margin-inline:auto; text-align:center;">
+      <span class="eyebrow purple">FAQ</span>
+      <h2>Perguntas frequentes</h2>
     </div>
-    <div class="faq">
-      <div class="faq-item reveal">
-        <button class="faq-q">O que quebra minha streak? <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
-        <div class="faq-a"><p>Só dias planejados perdidos contam como falta — e mesmo assim, numa base semanal: se você remanejar o treino pra outro dia da mesma semana, a streak nem percebe. Dias de descanso nunca quebram nada. Você ainda tem 2 freezes pra cobrir uma semana ruim inteira.</p></div>
+    <div class="faq-list reveal">
+      <div class="faq-item">
+        <button class="faq-q">Como funciona a gamificação?<span class="chev">▼</span></button>
+        <div class="faq-a"><div class="faq-a-inner">Cada treino concluído gera XP. O XP alimenta sua barra de nível e desbloqueia conquistas. Seu rank (Bronze → Lendário) reflete a consistência acumulada ao longo do tempo.</div></div>
       </div>
-      <div class="faq-item reveal">
-        <button class="faq-q">Funciona offline? <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
-        <div class="faq-a"><p>Sim! O IronStreak é um PWA local-first: seus dados vivem no seu aparelho e funcionam 100% sem internet, inclusive na academia mais funda de porão. A sincronização é opcional e acontece quando você quiser.</p></div>
+      <div class="faq-item">
+        <button class="faq-q">Preciso treinar todos os dias?<span class="chev">▼</span></button>
+        <div class="faq-a"><div class="faq-a-inner">Não. Você define sua meta semanal (ex.: 3-4 treinos). A streak só é contada nos dias planejados — dias de descanso não quebram a corrente.</div></div>
       </div>
-      <div class="faq-item reveal">
-        <button class="faq-q">Posso editar treinos passados? <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
-        <div class="faq-a"><p>Pode — e a streak é recomputada do histórico completo a cada mudança. Esqueceu de marcar ontem? Marca hoje, o app atualiza tudo sozinho e sem distorcer as contas.</p></div>
+      <div class="faq-item">
+        <button class="faq-q">O que acontece se eu quebrar a streak?<span class="chev">▼</span></button>
+        <div class="faq-a"><div class="faq-a-inner">Nada catastrófico. Você mantém conquistas e rank. A streak reinicia, mas seu histórico e XP acumulado não somem — o foco é progresso, não punição.</div></div>
       </div>
-      <div class="faq-item reveal">
-        <button class="faq-q">E se eu parar por uma semana? <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
-        <div class="faq-a"><p>Sua streak atual zera (se os freezes não cobrirem), mas o seu <b>recorde histórico</b> (longest streak) fica pra sempre no seu perfil — como uma medalha de guerra. Sempre dá pra reconquistar.</p></div>
+      <div class="faq-item">
+        <button class="faq-q">Posso usar de graça para sempre?<span class="chev">▼</span></button>
+        <div class="faq-a"><div class="faq-a-inner">Sim. O plano Grátis inclui gamificação completa (XP, níveis, rank, 10 conquistas) sem limite de tempo.</div></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ===== CTA FINAL ===== -->
-<section class="final-cta reveal">
+<!-- ===== FINAL CTA ===== -->
+<section class="final-cta">
   <div class="container">
-    <svg class="final-flame anim" viewBox="0 0 96 96" fill="none"><path d="M48 6C48 6 24 30 24 52.5C24 73.2 34.8 90 48 90C61.2 90 72 73.2 72 52.5C72 30 48 6 48 6Z" fill="#FB8318"/><path d="M48 6C48 19.5 33 36 27 51C22.8 61.8 27 73.5 37.5 81C32.4 74.4 30 66 31.8 57.9C35.4 43.8 48 31.5 48 6Z" fill="#FFB25E" opacity="0.9"/><path d="M48 6C45 36 60 48 60 66C60 73.2 55.8 78 49.5 82.5C57 78 62.4 72.6 62.4 64.5C62.4 51 52.5 39 48 6Z" fill="#FFD9A8" opacity="0.85"/></svg>
-    <h2>Sua próxima streak começa hoje.</h2>
-    <p>Baixe o IronStreak, monte seu plano e deixe o app cuidar da motivação. Você cuida do ferro.</p>
-    <a href="#planos" class="btn btn-primary" style="font-size:19px; padding:16px 42px;">🔥 Começar agora</a>
+    <span class="eyebrow gold">Bora?</span>
+    <h2>Seu próximo nível te espera.</h2>
+    <p class="lead">Comece hoje e veja seu treino virar progresso visível.</p>
+    <a href="#planos" class="btn btn-streak btn-lg magnetic glow-ring">🔥 Começar grátis</a>
   </div>
 </section>
 
 <!-- ===== FOOTER ===== -->
 <footer>
   <div class="container footer-inner">
-    <div class="logo" style="font-size:16px;">
-      <svg class="flame" style="width:22px;height:22px;" viewBox="0 0 32 32" fill="none"><path d="M16 2C16 2 8 10 8 17.5C8 24.4 11.6 30 16 30C20.4 30 24 24.4 24 17.5C24 10 16 2 16 2Z" fill="#FB8318"/></svg>
+    <a href="#" class="logo" style="font-size:1rem;">
+      <svg viewBox="0 0 24 24" fill="none" width="20" height="20" aria-hidden="true">
+        <path d="M12 2c.5 3-1 5-1 5s4-1 4 4c0 2-1.5 3.5-1.5 3.5S17 13 17 16c0 3.5-2.5 6-5 6s-5-2.5-5-6c0-4 2.5-6.5 2.5-6.5S7 10.5 7 8c0-3 2-5 5-6z" fill="#FB8318"/>
+      </svg>
       IronStreak
-    </div>
-    <div class="footer-links">
-      <a href="#features">Recursos</a>
-      <a href="#planos">Planos</a>
-      <a href="#faq">FAQ</a>
-    </div>
-    <span>© 2026 IronStreak. Feito com ferro e fogo.</span>
+    </a>
+    <span class="muted">© 2026 IronStreak · Feito com 💪</span>
   </div>
 </footer>
 
 <script>
-  // ===== Facilidades: reveal on scroll =====
+  // ===== Reveal on scroll =====
   const io = new IntersectionObserver((entries) => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
   }, { threshold: 0.12 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-  // ===== Scroll progress bar =====
-  const progress = document.getElementById('scrollProgress');
-  function updateProgress() {
-    const h = document.documentElement.scrollHeight - window.innerHeight;
-    progress.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
-  }
-  window.addEventListener('scroll', updateProgress, { passive: true });
-  updateProgress();
+  // ===== Scroll progress =====
+  const sp = document.getElementById('scrollProgress');
+  addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    sp.style.width = pct + '%';
+  }, { passive: true });
 
-  // ===== Cursor customizado (dot + ring) =====
-  const dot = document.getElementById('cursorDot');
-  const ring = document.getElementById('cursorRing');
-  if (window.matchMedia('(pointer: fine)').matches) {
-    let mx = 0, my = 0, rx = 0, ry = 0;
-    window.addEventListener('mousemove', (e) => {
-      mx = e.clientX; my = e.clientY;
-      dot.style.left = mx + 'px'; dot.style.top = my + 'px';
-    });
-    (function loop() {
-      rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
-      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
-      requestAnimationFrame(loop);
-    })();
-    document.querySelectorAll('a, button').forEach(el => {
-      el.addEventListener('mouseenter', () => ring.classList.add('hovering'));
-      el.addEventListener('mouseleave', () => ring.classList.remove('hovering'));
-    });
-  }
-
-  // ===== Partículas canvas (XP dourado flutuando) =====
-  const canvas = document.getElementById('particles');
-  const ctx = canvas.getContext('2d');
-  let W, H, parts = [];
-  const COLORS = ['#FBC318', '#1FC55E', '#FB8318', '#1F9EF0'];
-  function resize() {
-    W = canvas.width = canvas.offsetWidth;
-    H = canvas.height = canvas.offsetHeight;
-  }
-  resize();
-  window.addEventListener('resize', resize);
-  function spawn() {
-    for (let i = 0; i < 26; i++) {
-      parts.push({
-        x: Math.random() * W, y: Math.random() * H,
-        r: 1.2 + Math.random() * 2.6,
-        vx: (Math.random() - 0.5) * 0.35, vy: -0.25 - Math.random() * 0.5,
-        c: COLORS[Math.floor(Math.random() * COLORS.length)],
-        a: 0.25 + Math.random() * 0.55,
-        tw: Math.random() * Math.PI * 2,
-      });
-    }
-  }
-  spawn();
-  function tick() {
-    ctx.clearRect(0, 0, W, H);
-    for (const p of parts) {
-      p.x += p.vx; p.y += p.vy; p.tw += 0.03;
-      if (p.y < -8) { p.y = H + 8; p.x = Math.random() * W; }
-      if (p.x < -8) p.x = W + 8; if (p.x > W + 8) p.x = -8;
-      ctx.globalAlpha = p.a * (0.6 + 0.4 * Math.sin(p.tw));
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.c;
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    requestAnimationFrame(tick);
-  }
-  tick();
-
-  // ===== Tilt 3D nos elementos .tilt =====
-  if (window.matchMedia('(pointer: fine)').matches) {
-    document.querySelectorAll('.tilt').forEach(el => {
-      el.addEventListener('mousemove', (e) => {
-        const r = el.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width - 0.5;
-        const py = (e.clientY - r.top) / r.height - 0.5;
-        el.style.transform = `perspective(900px) rotateY(${px * 9}deg) rotateX(${-py * 9}deg)`;
-      });
-      el.addEventListener('mouseleave', () => {
-        el.style.transform = '';
-      });
-    });
-  }
-
-  // ===== Botões magnéticos =====
-  if (window.matchMedia('(pointer: fine)').matches) {
-    document.querySelectorAll('.magnetic').forEach(el => {
-      el.addEventListener('mousemove', (e) => {
-        const r = el.getBoundingClientRect();
-        const dx = (e.clientX - r.left - r.width / 2) * 0.22;
-        const dy = (e.clientY - r.top - r.height / 2) * 0.22;
-        el.style.transform = `translate(${dx}px, ${dy}px)`;
-      });
-      el.addEventListener('mouseleave', () => {
-        el.style.transform = '';
-      });
-    });
-  }
-
-  // ===== Count-up =====
-  const counters = document.querySelectorAll('.count-num');
-  const cio = new IntersectionObserver((entries) => {
+  // ===== Count-up (números animam ao entrar) =====
+  const nums = document.querySelectorAll('.count-num');
+  const nio = new IntersectionObserver((entries) => {
     entries.forEach(e => {
       if (!e.isIntersecting) return;
       const el = e.target;
-      const target = parseInt(el.dataset.count || '0', 10);
-      const dur = 1400, t0 = performance.now();
-      (function step(t) {
-        const p = Math.min(1, (t - t0) / dur);
-        const ease = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(target * ease).toLocaleString('pt-BR');
+      const target = +el.dataset.count;
+      const dur = 1200; const t0 = performance.now();
+      const step = (t) => {
+        const p = Math.min((t - t0) / dur, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
         if (p < 1) requestAnimationFrame(step);
-      })(t0);
-      cio.unobserve(el);
+      };
+      requestAnimationFrame(step);
+      nio.unobserve(el);
     });
-  }, { threshold: 0.6 });
-  counters.forEach(el => cio.observe(el));
+  }, { threshold: 0.4 });
+  nums.forEach(el => nio.observe(el));
 
-  // ===== streak demo =====
-  const streakNum = document.getElementById('streakNum');
-  const xpFill = document.getElementById('xpFill');
-  const dayToday = document.getElementById('dayToday');
-  let streak = 12, xp = 2694, level = 8;
-  const btnComplete = document.getElementById('btnComplete');
-  const btnReset = document.getElementById('btnReset');
-
-  function sparkle(container) {
-    for (let i = 0; i < 8; i++) {
-      const s = document.createElement('span');
-      s.className = 'spark';
-      const x = Math.random() * 100, y = Math.random() * 60;
-      s.style.left = x + '%'; s.style.top = y + '%';
-      s.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
-      s.style.setProperty('--dy', (Math.random() * -90 - 30) + 'px');
-      s.style.animation = `sparkFly ${.8 + Math.random() * .5}s ease-out forwards`;
-      container.appendChild(s);
-      setTimeout(() => s.remove(), 1400);
-    }
+  // ===== XP bar enche ao entrar =====
+  const xpFill = document.querySelector('.xp-fill');
+  if (xpFill) {
+    const xio = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { xpFill.style.width = (xpFill.dataset.xp || 85) + '%'; xio.unobserve(xpFill); }
+      });
+    }, { threshold: 0.4 });
+    xio.observe(xpFill);
   }
 
-  btnComplete.addEventListener('click', () => {
-    streak += 1;
-    streakNum.textContent = streak;
-    const gain = 42 + Math.floor(Math.random() * 24);
-    xp += gain;
-    const nextLevel = Math.floor(xp / 360) + 1;
-    if (nextLevel > level) { level = nextLevel; sparkle(document.getElementById('streakDemo')); }
-    xpFill.style.width = Math.min(100, ((xp % 360) / 360) * 100) + '%';
-    document.getElementById('xpLabel').textContent = xp.toLocaleString('pt-BR');
-    dayToday.classList.add('on');
-    dayToday.innerHTML = '<svg class="flame-mini" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C12 1 6 8 6 13.5C6 18.3 8.7 22 12 22C15.3 22 18 18.3 18 13.5C18 8 12 1 12 1Z"/></svg>';
-    sparkle(document.getElementById('streakDemo'));
-  });
-
-  btnReset.addEventListener('click', () => {
-    streak = 12; xp = 2694; level = 8;
-    streakNum.textContent = streak;
-    dayToday.classList.remove('on');
-    dayToday.textContent = 'HOJE';
-    xpFill.style.width = '68%';
-    document.getElementById('xpLabel').textContent = '2.694';
-  });
-
-  // ===== demo interativa =====
-  const simStreak = document.getElementById('simStreak');
-  const simLevel = document.getElementById('simLevel');
-  const simXp = document.getElementById('simXp');
-  let sStreak = 12, sXp = 2694, sLevel = 8;
-  const btnSim = document.getElementById('btnSim');
-  btnSim.addEventListener('click', () => {
-    sStreak += 1;
-    sXp += 42 + Math.floor(Math.random() * 24);
-    const nl = Math.floor(sXp / 360) + 1;
-    if (nl > sLevel) {
-      sLevel = nl;
-      sparkle(document.getElementById('demoZone'));
-    } else {
-      sparkle(document.getElementById('demoZone'));
-    }
-    simStreak.textContent = sStreak;
-    simLevel.textContent = sLevel;
-    simXp.textContent = sXp.toLocaleString('pt-BR');
-    btnSim.textContent = '🔥 Streak: ' + sStreak + ' — treinar de novo';
-  });
-
-  // ===== FAQ =====
-  document.querySelectorAll('.faq-q').forEach(q => {
-    q.addEventListener('click', () => {
-      const item = q.parentElement;
-      const open = item.classList.toggle('open');
-      const a = item.querySelector('.faq-a');
-      a.style.maxHeight = open ? a.scrollHeight + 'px' : '0px';
+  // ===== FAQ accordion =====
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      const answer = item.querySelector('.faq-a');
+      const isOpen = item.classList.contains('open');
+      // fecha todas
+      document.querySelectorAll('.faq-item.open').forEach(o => {
+        o.classList.remove('open');
+        o.querySelector('.faq-a').style.maxHeight = '0px';
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        answer.style.maxHeight = answer.scrollHeight + 'px';
+      }
     });
   });
+
+  // ===== Partículas canvas =====
+  const canvas = document.getElementById('particles');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    const colors = ['#1FC55E', '#FB8318', '#FFC53D', '#8B5CF6', '#1F9EF0'];
+    let W, H, ps;
+    function resize() {
+      W = canvas.width = canvas.offsetWidth;
+      H = canvas.height = canvas.offsetHeight;
+    }
+    function spawn() {
+      ps = Array.from({ length: Math.min(46, Math.floor(W / 30)) }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2 + .6,
+        vx: (Math.random() - .5) * .35,
+        vy: (Math.random() - .5) * .35,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        a: Math.random() * .5 + .2,
+      }));
+    }
+    function tick() {
+      ctx.clearRect(0, 0, W, H);
+      for (const p of ps) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > W) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
+        ctx.globalAlpha = p.a;
+        ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(tick);
+    }
+    resize(); spawn(); tick();
+    addEventListener('resize', () => { resize(); spawn(); });
+  }
+
+  // ===== Botões magnéticos =====
+  document.querySelectorAll('.magnetic').forEach(btn => {
+    btn.addEventListener('mousemove', (e) => {
+      const r = btn.getBoundingClientRect();
+      const x = e.clientX - r.left - r.width / 2;
+      const y = e.clientY - r.top - r.height / 2;
+      btn.style.transform = `translate(${x * .18}px, ${y * .22}px)`;
+    });
+    btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+  });
+
+  // ===== Tilt 3D no card =====
+  const tiltEl = document.querySelector('.tilt');
+  if (tiltEl) {
+    tiltEl.addEventListener('mousemove', (e) => {
+      const r = tiltEl.getBoundingClientRect();
+      const rx = ((e.clientY - r.top) / r.height - .5) * -8;
+      const ry = ((e.clientX - r.left) / r.width - .5) * 10;
+      tiltEl.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+    tiltEl.addEventListener('mouseleave', () => { tiltEl.style.transform = ''; });
+  }
+
+  // ===== Demo: treinar hoje =====
+  function treinarHoje() {
+    const btn = document.querySelector('.demo-cta .btn');
+    const days = document.querySelectorAll('.day-dot');
+    const notDone = [...days].find(d => !d.classList.contains('done') && !d.classList.contains('today'));
+    if (notDone) {
+      notDone.classList.add('done');
+      notDone.textContent = notDone.textContent === 'S' ? 'S' : notDone.textContent;
+    }
+    btn.textContent = '🔥 Streak mantida!';
+    btn.style.background = 'var(--streak)';
+    btn.style.boxShadow = '0 5px 0 var(--streak-shadow)';
+    setTimeout(() => { btn.textContent = '✓ Treinar hoje'; btn.style.background = ''; btn.style.boxShadow = ''; }, 2200);
+  }
+
+  // ===== Reduced motion =====
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+    const xf = document.querySelector('.xp-fill');
+    if (xf) xf.style.width = (xf.dataset.xp || 85) + '%';
+  }
 </script>
 </body>
 </html>
